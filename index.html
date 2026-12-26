@@ -706,24 +706,28 @@ h3 + .slip { padding-top: 0; border-top: 0; }
   --pane: color-mix(in srgb, var(--card) var(--alpha), transparent); --well: color-mix(in srgb, var(--inset) var(--alpha), transparent); --panel: color-mix(in srgb, var(--card) var(--firm), transparent);
   --plaque: linear-gradient(165deg, color-mix(in srgb, var(--h1) var(--alpha), transparent), color-mix(in srgb, var(--h2) var(--alpha), transparent));
   --line: color-mix(in srgb, var(--ink) calc(11% + 6% * var(--a)), transparent); --edge: color-mix(in srgb, var(--ink) calc(13% * var(--a)), transparent); --ink2: color-mix(in srgb, var(--field) 28%, var(--ink));
-  --halo: 0 0 2px var(--card), 0 0 7px var(--card); --glow: 0 0 6px var(--h1);
+  --halo: none; --glow: 0 1px 3px rgb(0 0 0 / .45);
 }
-/* a soft halo in the colour of the card, for a picture that is as dark or as light as the text */
+[data-glass][data-scene][data-theme="dark"] { --halo: 0 1px 2px rgb(0 0 0 / .65); --glow: 0 1px 3px rgb(0 0 0 / .75); }
+/* crisp text at low opacity: light mode uses no blurred white fog (which makes CJK strokes fuzzy), dark mode uses a tight drop shadow */
 [data-glass] :where(.card, .head, .tools) { text-shadow: var(--halo); }
 [data-glass] :where(.hero, .brand, nav) { text-shadow: var(--glow); }
 [data-glass] :is(.btn, .badge, .vac, .hol .num b, .now .num b, .thumb, :checked + span, nav a[aria-current]) { text-shadow: none; }
-[data-glass] .chart { filter: drop-shadow(0 0 2px var(--card)); }  /* text in a drawing has no text-shadow */
+[data-glass][data-theme="dark"] .chart { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .65)); }
 [data-glass] .enter { animation-name: enter-glass; }  /* a fading page would switch the blur off until it has arrived */
 @keyframes enter-glass { from { transform: translateY(6px); } }
-/* below 60% the season colour no longer carries white text: the salary card and the plaque change to the ink of the theme, with a halo like the rest.
-   The halo gets denser there, and the lines take a grey that shows on dark and on light pictures */
+/* below 60% the season colour no longer carries white text: the salary card and the plaque change to the ink of the theme */
 [data-clear][data-scene][data-theme] {
   --on: var(--ink); --quiet: var(--ink2); --ink2: color-mix(in srgb, var(--field) 10%, var(--ink)); --line: rgb(128 128 128 / .4);
-  --halo: 0 0 1px var(--card), 0 0 2px var(--card), 0 0 3px var(--card), 0 0 4px var(--card), 0 0 6px var(--card), 0 0 10px var(--card), 0 0 16px var(--card); --glow: var(--halo);
+  --halo: 0 1px 0 rgb(255 255 255 / .55); --glow: var(--halo);
+}
+[data-clear][data-scene][data-theme="dark"] {
+  --halo: 0 1px 2px rgb(0 0 0 / .85), 0 0 6px rgb(0 0 0 / .55); --glow: var(--halo);
 }
 [data-clear] .hero .btn { border-color: var(--field); background: var(--card); color: var(--ink); }
 [data-clear] nav a[aria-current] { background: var(--accent); color: var(--onaccent); }
-[data-clear] :is(.logo, .word, nav a:not([aria-current]) .i, .marks, .gauge, .legend i:not(.vac)), [data-clear] .hit::after { filter: drop-shadow(0 0 1px var(--card)) drop-shadow(0 0 3px var(--card)); }
+[data-clear][data-theme="light"] :is(.logo, .word, nav a:not([aria-current]) .i, .marks, .gauge, .legend i:not(.vac)), [data-clear][data-theme="light"] .hit::after { filter: drop-shadow(0 1px 0 rgb(255 255 255 / .5)); }
+[data-clear][data-theme="dark"] :is(.logo, .word, nav a:not([aria-current]) .i, .marks, .gauge, .legend i:not(.vac)), [data-clear][data-theme="dark"] .hit::after { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .7)); }
 @media (max-width: 719.98px) { [data-glass][data-theme] [data-view="home"] > .head { text-shadow: var(--glow); } [data-clear][data-theme] [data-view="home"] > .head .btn { background: var(--card); color: var(--ink); } }
 @media (min-width: 720px) { [data-glass] .sheet :is(th, td):first-child { background: none; } }  /* nothing scrolls below them there */
 /* the blur is a choice of its own. At 0 px there is no filter at all, and the backdrop stays as sharp as it is */
