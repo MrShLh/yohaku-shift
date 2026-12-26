@@ -2,12 +2,16 @@
 <html lang="ja" data-theme="light" data-scene="forest" data-card="standard" data-fx="full">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; font-src blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; font-src blob: data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="余白 / Yohaku 1.5.2 - オフラインで使えるシフト・給料・上限の記録帳 / 离线班次、工资与上限记录本">
+<meta name="theme-color" content="#cfe6cd">
+<meta name="description" content="余白 / Yohaku 1.6.0 - オフラインで使えるシフト・給料・上限の記録帳 / 离线班次、工资与上限记录本">
 <title>余白</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='5' y='3' width='38' height='42' rx='5' fill='%23fff' stroke='%231d6a4b' stroke-width='4'/%3E%3Cpath d='M7 36c7-8 12-9 18-4s10 5 16 0v11H7z' fill='%231d6a4b'/%3E%3C/svg%3E">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<script>if (location.protocol === 'file:') document.querySelectorAll('link[href^="./"]').forEach(el => el.remove());  /* a page opened from a folder cannot be installed, and asking for these files would only be an error */</script>
 <style>
 [data-theme="light"] { color-scheme: only light; --sat: #2a5a9c; --sun: #a03560; --sun-bg: #fbdada; --over: #a61b12; --over-bg: #fbe3df; --over-fill: #c9352b; --check: #7d4600; --check-bg: #fbeacb; --check-fill: #c06f00; --ok: #1a5f40; --ok-bg: #dcefe3; --job0: #2a78d6; --job1: #eb6834; --job2: #1baf7a; --job3: #eda100; --job4: #e87ba4; --job5: #008300; --job6: #6250d6; --job7: #94591b; }
 [data-theme="dark"] { color-scheme: only dark; --sat: #9cc3f5; --sun: #f2a3c0; --sun-bg: #5c2432; --over: #ffb8ae; --over-bg: #4b1d19; --over-fill: #f4766a; --check: #ffcd8f; --check-bg: #432c0d; --check-fill: #f09a4a; --ok: #a3dfbb; --ok-bg: #1b3929; --job0: #3987e5; --job1: #d95926; --job2: #199e70; --job3: #c98500; --job4: #d55181; --job5: #008300; --job6: #9085e9; --job7: #a8692a; }
@@ -125,6 +129,8 @@ h1 small { margin-right: 6px; font-size: 15px; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .seg { display: inline-flex; flex: none; gap: 2px; padding: 3px; border-radius: calc(var(--rc) + 3px); background: var(--inset); box-shadow: inset 0 0 0 1px var(--field); }
 .seg label { position: relative; flex: 1; }
+.opt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; min-height: 44px; }
+.opt + .opt, .opt + .switch, .switch + .opt { margin-top: 8px; }
 .seg input, .week input, .picks input, .colors input, .scenes input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
 .seg span { display: grid; place-items: center; min-height: 38px; padding: 0 12px; border-radius: var(--rc); font-size: 13.5px; font-weight: 600; color: var(--ink2); white-space: nowrap; }
 .seg :checked + span { background: var(--accent); color: var(--onaccent); }
@@ -272,6 +278,8 @@ i.span { display: block; height: 6px; margin: 3px 0 0 auto; border: 1.5px solid 
 .vac { flex: none; padding: 1px 2px; border-radius: 3px; background: var(--soft); color: var(--accent); font-size: 11px; font-style: normal; font-weight: 600; line-height: 1.2; }
 .vac.off { background: var(--sun-bg); color: var(--sun); }
 .vac.duty { background: var(--check-bg); color: var(--check); }
+.vac.pay { padding-inline: 4px; border-radius: 99px; background: var(--ok-bg); color: var(--ok); }
+.paid { display: flex; }
 /* the ground of a shift is a fifth of its colour on the card, whichever colour that is, so the ink stays readable on it. It fades with the cards, the bar of colour does not */
 .chip { display: grid; margin-top: 2px; padding: 3px 1px 3px; border-radius: 5px; background: color-mix(in srgb, color-mix(in srgb, var(--j, var(--accent)) 20%, var(--card)) var(--alpha), transparent); box-shadow: inset 0 2.5px 0 var(--j, var(--accent)); color: var(--ink); font-size: 12.5px; line-height: 1.25; text-align: center; letter-spacing: 0; }
 .chip i { font-style: normal; font-size: 12px; white-space: nowrap; }
@@ -313,7 +321,12 @@ button.row:hover { border-radius: var(--rc); background: var(--inset); }
 .undone:empty { display: none; }
 .undone small { display: block; font-weight: 400; }
 .undone .btn { flex: none; }
-.filter { padding: 0 9px 9px; }
+.filter { display: grid; gap: 8px; padding: 0 9px 9px; }
+.filter > .seg { justify-self: start; }
+.skies { display: flex; gap: 4px; }
+.skies .btn { flex: 1 1 0; width: auto; min-width: 0; max-width: 52px; border-color: transparent; background: var(--inset); color: var(--ink2); }
+.skies .btn[aria-pressed="true"] { background: var(--accent); color: var(--onaccent); }
+.skies i { flex: none; width: 1px; margin: 8px 3px; background: var(--line); }
 .month .groups .rows { padding: 0; border: 0; }
 .group { display: flex; gap: 14px; padding: 4px; }
 .group > div { flex: 1; min-width: 0; }
@@ -422,11 +435,10 @@ label.wall { grid-template-columns: auto minmax(0, 1fr) auto; }
 summary + .custom { border-top: 0; }
 
 /* ---------- settings ---------- */
-.scenes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.scenes + .say { margin: 8px 0 18px; }
+.scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; margin-bottom: 14px; }
 .scenes legend { margin-bottom: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink2); }
 .scenes label { position: relative; display: grid; gap: 6px; }
-.scenes .thumb { height: 104px; border-radius: var(--r); box-shadow: 0 0 0 1px var(--line); }
+.scenes .thumb { height: 72px; border-radius: var(--r); box-shadow: 0 0 0 1px var(--line); }
 .scenes :checked + span { box-shadow: 0 0 0 2px var(--card), 0 0 0 5px var(--accent); }
 .four { display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden; }
 .four i { display: grid; place-items: center; background: linear-gradient(var(--a), var(--b)); color: #fff; fill: currentColor; --pe: transparent; }
@@ -436,17 +448,20 @@ summary + .custom { border-top: 0; }
 .scenes :checked ~ b { color: var(--accent); }
 .scenes :checked ~ b::before { content: "✓ "; }
 .wide > .pair { grid-template-columns: minmax(0, 1fr); }
-.card .pair h3, .stir h3 { margin-bottom: 6px; }
-.stir { margin-top: 18px; }
-.place .say { margin-top: 8px; }
-.stir .say { margin-top: 6px; }
-.slide { display: flex; align-items: center; gap: 12px; }
+.slide { flex-wrap: nowrap; }
+.slide h3 { flex: 0 0 7em; }
 .slide output { min-width: 3.2em; font-weight: 600; text-align: right; }
-.looks { gap: 24px clamp(12px, 3vw, 44px); }
-.looks .acts { margin: 8px 0 14px; }
-.looks .file { font-weight: 600; }
+.pair.looks { gap: 10px clamp(12px, 3vw, 44px); }
+.looks > .opt { margin: 0; }
+.opt h3 small { margin-left: 4px; font-weight: 400; }
+.looks .file { flex: 1 0 100%; font-size: 13.5px; font-weight: 600; }
 .looks .off { opacity: .6; }
-.swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.looks .faces { flex: 1 0 100%; }
+.tidy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 10px; }
+.tidy .btn { padding-inline: 8px; font-size: 13.5px; }
+.fine { display: grid; gap: 10px; }
+.folds > details > .fine { padding-top: 4px; }
+.swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .swatches .sw { width: 34px; height: 34px; padding: 0; border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent); border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .25); }
 .swatches .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
 .swatches [type="color"] { width: 46px; height: 34px; padding: 2px; }
@@ -484,6 +499,41 @@ dialog header .btn:hover { background: var(--inset); }
 .picks span { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 54px; border: 1px solid var(--field); border-radius: var(--rc); background: var(--inset); font-size: 12px; font-weight: 600; line-height: 1.35; color: var(--ink2); }
 .picks .i { width: 22px; height: 22px; }
 .picks :checked + span { border-color: var(--accent); background: var(--accent); color: var(--onaccent); }
+/* the hours a workplace often has, one tap each */
+.slots { display: flex; flex-wrap: wrap; gap: 8px; }
+.slots:empty { display: none; }
+.slot { min-height: 40px; padding: 4px 14px; border: 1px solid var(--field); border-radius: 99px; background: var(--inset); font-size: 13.5px; line-height: 1.3; }
+.slot:hover { background: var(--soft); }
+.slot[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--onaccent); }
+.body details { margin: 0; }
+.more, .tpls { border-radius: var(--rc); }
+.more { padding: 0 14px; background: var(--inset); }
+.more[open] { padding-bottom: 14px; }
+.more > div { display: grid; gap: 14px; }
+.more .seg { background: var(--card); }
+.more input:not([type="checkbox"], [type="radio"]) { background: var(--card) !important; }
+.part { display: grid; gap: 8px; margin-top: 10px; }
+.more:has([name="times"][value="100"]:checked) .part, .part:not(:has([name="part"]:checked)) .hm { display: none; }
+.hm { display: flex; align-items: center; gap: 8px; padding-left: 30px; }
+.hm input { flex: 0 1 76px; width: 76px !important; text-align: right; }
+.signed { display: flex; align-items: flex-end; gap: 8px; }
+.signed .fld { flex: 1; }
+.signed .btn { width: 52px; font-size: 18px; }
+.tpls { display: grid; gap: 12px; }
+.tpls:empty { display: none; }
+.tpls + .btn { margin-top: 12px; }
+.tpl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 44px; align-items: end; gap: 8px; padding: 12px; border-radius: var(--rc); background: var(--inset); }
+.tpl input { background: var(--card) !important; }
+.tpl > :first-child { grid-column: 1 / 3; }
+.tpl > .btn { grid-area: 1 / 3; border-color: transparent; }
+/* one month to pick days from, for people without a fixed week */
+.dates { gap: 4px; }
+.dates > b { font-size: 12.5px; line-height: 1.6; text-align: center; color: var(--ink2); }
+.dates > .sat { color: var(--sat); } .dates > .sun { color: var(--sun); }
+.dates span { position: relative; height: 40px; }
+.dates .has::after { content: ""; position: absolute; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .7; }
+form:has([name="by"][value="dates"]:checked) .by-week, form:has([name="by"][value="week"]:checked) .by-date { display: none; }
+.shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--rc); }
 .length { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: -6px; }
 .length .btn { margin: -4px -15px -4px 0; }
 .named { display: grid; gap: 2px; }
@@ -567,22 +617,25 @@ h3 + .slip { padding-top: 0; border-top: 0; }
   .limits .tally { font-size: clamp(11px, 3.2vw, 12.5px); letter-spacing: -.02em; }  /* the dates of a week stay on one line, also at 360 px */
   .note.sample { flex-wrap: nowrap; padding: 6px 6px 6px 14px; font-size: 13px; }
   .note.sample .btn { font-size: 13px; padding-inline: 11px; }
-  .strip [data-act="batch"], .strip [data-act="undo"] { width: 44px; padding: 0; }
-  .strip :is([data-act="batch"], [data-act="undo"]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .strip :is([data-act="batch"], [data-act="undo"], [data-act="copy"], [data-act="shot"]) { width: 44px; padding: 0; }
+  .strip .acts { gap: 5px; }
+  .strip :is([data-act="batch"], [data-act="undo"], [data-act="copy"], [data-act="shot"]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* a tight row: the label of the main button gives way first (it wraps out of sight), then the buttons take a row of their own. The switch beside them never shrinks */
   .strip { flex-wrap: wrap; }
-  .strip .acts { min-width: 94px; }
-  .strip .acts:has([data-act="undo"]) { min-width: 144px; }
+  .strip .acts { min-width: 191px; }
+  .strip .acts:has([data-act="undo"]) { min-width: 240px; }
   .strip .btn { flex: none; }
   .strip [data-act="add"] { flex: 0 1 auto; flex-wrap: wrap; min-width: 44px; height: 44px; padding-block: 0; overflow: hidden; }
   .strip [data-act="add"] .i { height: 42px; }
+  /* the mark of a payday takes a line of its own where the number already has a neighbour */
+  .num:has(.vac:not(.pay)) .paid, .num:has(+ .marks) .paid { flex: 1 0 100%; }
   .picks legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* a day of the vacation with a note: number, 休 and the mark share 42 to 52 px */
-  .num:has(.vac):has(+ .marks) { gap: 0 clamp(0px, 3.4cqw - 10px, 1px); }
-  .num:has(.vac):has(+ .marks) b { min-width: clamp(16px, 5.5cqw, 21px); }
-  .num:has(+ .marks) .vac { padding-inline: 1px; font-size: clamp(9px, 3.1cqw, 11px); }
-  .num:has(.vac) + .marks { right: 1px; }
-  .num:has(.vac) + .marks .i { width: clamp(9px, 3.1cqw, 13px); height: clamp(9px, 3.1cqw, 13px); }
+  .num:has(.vac:not(.pay)):has(+ .marks) { gap: 0 clamp(0px, 3.4cqw - 10px, 1px); }
+  .num:has(.vac:not(.pay)):has(+ .marks) b { min-width: clamp(16px, 5.5cqw, 21px); }
+  .num:has(+ .marks) .vac:not(.pay) { padding-inline: 1px; font-size: clamp(9px, 3.1cqw, 11px); }
+  .num:has(.vac:not(.pay)) + .marks { right: 1px; }
+  .num:has(.vac:not(.pay)) + .marks .i { width: clamp(9px, 3.1cqw, 13px); height: clamp(9px, 3.1cqw, 13px); }
 }
 
 /* ---------- tablet: plaque across the top ---------- */
@@ -617,6 +670,8 @@ h3 + .slip { padding-top: 0; border-top: 0; }
   .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 28px; }
   .wide > .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .strip { gap: 12px; padding: 12px 14px; }
+  /* what is needed once a month gives up its words first */
+  @container (width < 1060px) { .strip :is([data-act="copy"], [data-act="shot"]) { width: 44px; padding: 0; } .strip :is([data-act="copy"], [data-act="shot"]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
   .totals { display: flex; }
   .cal td { height: 98px; padding: 5px 5px 15px; }
   .num b { min-width: 23px; padding: 4px 0; border-radius: 12px; }
@@ -646,12 +701,17 @@ h3 + .slip { padding-top: 0; border-top: 0; }
   @container (950px <= width < 1090px) { [lang="zh-CN"] .tight .chip small + i { display: none; } }  /* wider digits: all rows without the hours, instead of some */
   .folded { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--ink2); }
   .month .rows, .legend, .almanac { padding-inline: 18px; }
-  .filter { padding: 0 14px 12px; }
+  .filter { grid-template-columns: auto minmax(160px, 1fr) minmax(300px, 420px); padding: 0 14px 12px; }
+  .tidy { display: flex; }
+  .tidy .btn { padding-inline: 15px; }
+  .tpl { grid-template-columns: 1.1fr 1fr 1fr 44px; }
+  .tpl > :first-child { grid-area: 1 / 1 / 3 / 2; align-self: start; }
+  .tpl > .btn { grid-area: 1 / 4; }
   .jot .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .row { padding-inline: 8px; }
   .room li { grid-template-columns: 120px minmax(0, 1fr); }
   .room small { grid-column: 2; }
-  .scenes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .scenes .thumb { height: 104px; }
   .picks.faces { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   dialog { width: min(600px, calc(100% - 48px)); max-height: min(90dvh, 920px); margin: auto; border-radius: calc(var(--r) + 4px); box-shadow: 0 30px 70px -10px rgb(0 0 0 / .5); }
   @keyframes rise { from { transform: translateY(14px); opacity: 0; } }
@@ -664,8 +724,8 @@ h3 + .slip { padding-top: 0; border-top: 0; }
   .rate { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) 44px; }
   .rate > :first-child { grid-column: auto; }
   .rate > p { align-self: center; padding-top: 22px; }
-  .live .parts { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 28px; }
-  .live .parts :nth-child(4) { border-top: 0; }
+  .live .parts { display: grid; grid-template-rows: repeat(var(--n), auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 28px; }
+  .live .parts .second { border-top: 0; }
   #toast { bottom: 28px; }
 }
 @media (max-width: 389.98px) { .brand { padding: 0 10px; } .logo { display: none; } .tools { right: 10px; } }
@@ -728,33 +788,49 @@ h3 + .slip { padding-top: 0; border-top: 0; }
   --pane: color-mix(in srgb, var(--card) var(--alpha), transparent); --well: color-mix(in srgb, var(--inset) var(--alpha), transparent); --panel: color-mix(in srgb, var(--card) var(--firm), transparent);
   --plaque: linear-gradient(165deg, color-mix(in srgb, var(--h1) var(--alpha), transparent), color-mix(in srgb, var(--h2) var(--alpha), transparent));
   --line: color-mix(in srgb, var(--ink) calc(11% + 6% * var(--a)), transparent); --edge: color-mix(in srgb, var(--ink) calc(13% * var(--a)), transparent); --ink2: color-mix(in srgb, var(--field) 28%, var(--ink));
-  --halo: none; --glow: 0 1px 2px rgb(0 0 0 / .35);
 }
-[data-glass][data-scene][data-theme="dark"] { --halo: 0 1px 2px rgb(0 0 0 / .42); --glow: 0 1px 2px rgb(0 0 0 / .48); }
-/* crisp text at low opacity: light mode uses no blurred white fog (which makes CJK strokes fuzzy), dark mode uses a light soft shadow */
+/* Text that stands on the picture. Light text is helped by something dark, dark text by something light: data-ink-tone says which it is.
+   --halo: for the ink. --glow: for the salary card and the plaque, where the text is white until it changes to the ink. --trim: for icons. --rim, --plate and --brim, --tray: the colours of an outline and of a label for the same two.
+   soft: a light shadow, without any blurred white fog (which makes CJK strokes fuzzy). stroke: an outline of 1px, not blurred. pill: a small label behind the words. off: nothing */
+[data-glass][data-ink-tone] { --halo: none; --glow: 0 1px 2px rgb(0 0 0 / .35); --trim: none; --drop: 0 0 0 transparent; --rim: rgba(255, 255, 255, .92); --plate: rgba(255, 255, 255, .65); --brim: rgba(16, 20, 30, .88); --tray: rgba(16, 20, 30, .42); }
+[data-glass][data-ink-tone="light"] { --halo: 0 1px 2px rgb(0 0 0 / .42); --glow: 0 1px 2px rgb(0 0 0 / .48); --drop: 0 2px 3px rgb(0 0 0 / .3); --rim: rgba(16, 20, 30, .88); --plate: rgba(16, 20, 30, .42); }
+[data-clear][data-ink-tone] { --halo: 0 1px 0 rgb(255 255 255 / .45); --glow: var(--halo); --trim: drop-shadow(0 1px 0 rgb(255 255 255 / .45)); --brim: var(--rim); --tray: var(--plate); }
+[data-clear][data-ink-tone="light"] { --halo: 0 1px 2px rgb(0 0 0 / .48); --trim: drop-shadow(0 1px 2px rgb(0 0 0 / .48)); }
+[data-halo="stroke"][data-glass][data-ink-tone] {
+  --halo: 1px 0 0 var(--rim), -1px 0 0 var(--rim), 0 1px 0 var(--rim), 0 -1px 0 var(--rim), var(--drop); --glow: 1px 0 0 var(--brim), -1px 0 0 var(--brim), 0 1px 0 var(--brim), 0 -1px 0 var(--brim), var(--drop);
+  --trim: drop-shadow(1px 0 0 var(--brim)) drop-shadow(-1px 0 0 var(--brim)) drop-shadow(0 1px 0 var(--brim)) drop-shadow(0 -1px 0 var(--brim));
+}
+:is([data-halo="pill"], [data-halo="off"])[data-glass][data-ink-tone] { --halo: none; --glow: none; --trim: none; }
 [data-glass] :where(.card, .head, .tools) { text-shadow: var(--halo); }
 [data-glass] :where(.hero, .brand, nav) { text-shadow: var(--glow); }
-[data-glass] :is(.btn, .badge, .vac, .hol .num b, .now .num b, .thumb, :checked + span, nav a[aria-current]) { text-shadow: none; }
-[data-glass][data-theme="dark"] .chart { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .45)); }
+[data-glass] :is(.btn, .badge, .vac, .seg, .alert, .hol .num b, .now .num b, .thumb, :checked + span, nav a[aria-current]) { text-shadow: none; }
+[data-glass][data-ink-tone="light"][data-halo="soft"] .chart { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .45)); }
+[data-glass]:is([data-halo="stroke"], [data-halo="pill"]) .chart text { stroke: var(--rim); stroke-width: 2.5px; stroke-linejoin: round; paint-order: stroke; }
+[data-glass][data-halo="pill"] .chart text { stroke: var(--plate); stroke-width: 7px; }
+[data-glass] .chart .tip text { stroke: none; }
+/* The labels weigh nothing in the cascade: whatever has a surface of its own keeps it. The shadow widens a label without moving anything */
+:where([data-halo="pill"][data-glass] #main :is(h1, h2, h3, .eyebrow, .totals > span, .mid > p, .fig, .tally > span, .say, .empty, .cal th span, .num b, .num small, .marks, .folded, .almanac > span, .legend > span, .day, .what > *, .much > *, .chosen > *, .days, .sheet, .room li, .wall > :is(.name, .lim), .rules li, .folds summary, .switch > span, .scenes legend, .scenes b, output, .file)) { background: var(--plate); box-shadow: 0 0 0 3px var(--plate); border-radius: 5px; }
+:where([data-halo="pill"][data-glass] #main :is(h1, h2, h3, .eyebrow, .mid > p, .fig, .say, .empty, .folded, .what > *, .much > *, .chosen > *)) { width: fit-content; }
+:where([data-halo="pill"][data-glass] :is(.hero :is(h2, .big, .sub > span, .next p), nav a:not([aria-current]) > *, .logo, .word)) { background: var(--tray); box-shadow: 0 0 0 3px var(--tray); border-radius: 5px; }
+[data-halo="pill"][data-glass] .hero .big { width: fit-content; }
+[data-halo="pill"][data-glass] .chip { background-color: var(--plate); }
+[data-halo="pill"][data-glass] .num small { max-width: fit-content; }
+[data-halo="pill"][data-glass] :is(.what, .much) > * { margin-block: 5px; }
+[data-halo="pill"][data-glass] .much > * { margin-left: auto; }
+/* one's own light ink on a light theme, or dark ink on a dark one: the colours with a meaning follow the ink once the cards have gone */
+[data-clear][data-theme="light"][data-ink-tone="light"] #main { --sat: #9cc3f5; --sun: #f2a3c0; --sun-bg: #5c2432; --over: #ffb8ae; --over-bg: #4b1d19; --check: #ffcd8f; --check-bg: #432c0d; --ok: #a3dfbb; --ok-bg: #1b3929; }
+[data-clear][data-theme="dark"][data-ink-tone="dark"] #main { --sat: #2a5a9c; --sun: #a03560; --sun-bg: #fbdada; --over: #a61b12; --over-bg: #fbe3df; --check: #7d4600; --check-bg: #fbeacb; --ok: #1a5f40; --ok-bg: #dcefe3; }
 [data-glass] .enter { animation-name: enter-glass; }  /* a fading page would switch the blur off until it has arrived */
 @keyframes enter-glass { from { transform: translateY(6px); } }
 /* below 60% the season colour no longer carries white text: the salary card and the plaque change to the ink of the theme */
 [data-clear][data-scene][data-theme] {
   --on: var(--ink); --quiet: var(--ink2); --ink2: color-mix(in srgb, var(--field) 10%, var(--ink)); --line: rgb(128 128 128 / .4);
-  --halo: 0 1px 0 rgb(255 255 255 / .45); --glow: var(--halo);
-}
-[data-clear][data-scene][data-theme="dark"] {
-  --halo: 0 1px 2px rgb(0 0 0 / .48); --glow: var(--halo);
 }
 [data-ink-tint][data-clear][data-scene][data-theme] { --ink2: color-mix(in srgb, var(--own-ink) 80%, transparent); }
-[data-ink-tint][data-ink-tone="light"][data-clear][data-scene][data-theme] { --halo: 0 1px 2px rgb(0 0 0 / .48); --glow: var(--halo); }
-[data-ink-tint][data-ink-tone="dark"][data-clear][data-scene][data-theme] { --halo: 0 1px 0 rgb(255 255 255 / .45); --glow: var(--halo); }
-[data-halo="off"][data-scene][data-theme] { --halo: none; --glow: none; }
-[data-halo="off"] .chart, [data-halo="off"] :is(.logo, .word, nav a:not([aria-current]) .i, .marks, .gauge, .legend i:not(.vac)), [data-halo="off"] .hit::after { filter: none !important; }
 [data-clear] .hero .btn { border-color: var(--field); background: var(--card); color: var(--ink); }
 [data-clear] nav a[aria-current] { background: var(--accent); color: var(--onaccent); }
-[data-clear][data-theme="light"] :is(.logo, .word, nav a:not([aria-current]) .i, .marks, .gauge, .legend i:not(.vac)), [data-clear][data-theme="light"] .hit::after { filter: drop-shadow(0 1px 0 rgb(255 255 255 / .45)); }
-[data-clear][data-theme="dark"] :is(.logo, .word, nav a:not([aria-current]) .i, .marks, .gauge, .legend i:not(.vac)), [data-clear][data-theme="dark"] .hit::after { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .48)); }
+[data-clear] :is(.logo, .word, nav a:not([aria-current]) .i, .marks, .gauge, .legend i:not(.vac)) { filter: var(--trim); }
+[data-clear] .hit::after { filter: var(--trim); }
 @media (max-width: 719.98px) { [data-glass][data-theme] [data-view="home"] > .head { text-shadow: var(--glow); } [data-clear][data-theme] [data-view="home"] > .head .btn { background: var(--card); color: var(--ink); } }
 @media (min-width: 720px) { [data-glass] .sheet :is(th, td):first-child { background: none; } }  /* nothing scrolls below them there */
 /* the blur is a choice of its own. At 0 px there is no filter at all, and the backdrop stays as sharp as it is */
@@ -874,12 +950,12 @@ h3 + .slip { padding-top: 0; border-top: 0; }
 .y1 { fill: var(--ge); } .y2 { fill: var(--g2); } .y3 { fill: var(--g3); } .lf1 { fill: var(--f1); } .lf2 { fill: var(--f2); } .lf3 { fill: var(--f3); }
 </style>
 <script id="core">
-/* YOHAKU core: pure domain logic, no DOM. Dates are ISO strings, times are integer minutes, money is integer yen. */
+/* YOHAKU core: pure domain logic, no DOM. Dates are ISO strings, times are integer minutes, money is whole yen, or yuan with up to two decimals. */
 const Core = (() => {
   'use strict';
-  const APP = 'yohaku', VERSION = '1.5.2', SCHEMA = 4, BASE = '2000-01-01';
+  const APP = 'yohaku', VERSION = '1.6.0', SCHEMA = 5, BASE = '2000-01-01';
   const DAY = 1440, DAILY = 480, WEEK_CAP = 1680, VAC_CAP = 2400;
-  const WEATHER = ['sunny', 'cloudy', 'rainy', 'snowy'], MOODS = ['happy', 'calm', 'tired', 'sad'], NOTE_MAX = 500;
+  const WEATHER = ['sunny', 'cloudy', 'rainy', 'snowy'], MOODS = ['happy', 'calm', 'tired', 'sad'], NOTE_MAX = 500, TIMES = [100, 150, 200, 300], SLOT_MAX = 4;
 
   /* ---------- calendar ---------- */
   const pad = n => String(n).padStart(2, '0');
@@ -941,6 +1017,11 @@ const Core = (() => {
   const holidaysKnown = date => +date.slice(0, 4) >= holidayYears[0] && +date.slice(0, 4) <= holidayYears[1];
   const nextHoliday = date => Object.keys(daysOff()).find(d => d > date) || null;
   const restDay = n => (dowN(n) % 6 === 0 && !duty(ds(n))) || !!daysOff()[ds(n)];
+
+  /* Money is only ever added up in integer cents, so 0.1 + 0.2 is 0.3. In Japan every amount that is worked out is a whole yen. */
+  const cents = v => Math.round(v * 100);
+  const plus = (...v) => v.reduce((n, x) => n + cents(x), 0) / 100;
+  const coin = v => (region === 'cn' ? v : Math.round(v));
 
   /* Seasonal customs are only shown: no pay and no limit ever looks at them. Fixed dates and plain rules, so there is no list to renew:
      [MMDD or a rule, 日本語, 简体中文, days]. 節分 is the day before 立春, which the usual approximation finds for every year here. */
@@ -1029,32 +1110,43 @@ const Core = (() => {
     return out;
   }
 
-  /* `before` = net minutes already worked for the same job on the same start date (daily overtime runs across them). */
+  const netOf = s => worked(s).reduce((n, [a, b]) => n + b - a, 0);
+
+  /* `before` = net minutes already worked for the same job on the same start date (daily overtime runs across them).
+     In China a shift can be paid `times` percent, the usual wage included: all of it, or its last `timesMin` minutes. Those minutes get no weekend pay and no 25% for overtime on top.
+     `extra` is added at the end. A deduction never takes more than the shift has earned. */
   function calc(s, job, before = 0) {
     const { rate, bonus } = rateAt(job, s.date), d0 = dn(s.date), marks = [300, 1320, DAY, DAY + 300, DAY + 1320, 3 * DAY];
-    const r = { net: 0, night: 0, over: 0, rest: 0, days: [0, 0], rate, bonus, pay: 0, parts: {} };
-    const units = { base: 0, rest: 0, night: 0, over: 0 };  // yen x minutes x percent, so nothing is rounded until the end
+    const times = region === 'cn' ? s.times || 100 : 100, whole = netOf(s), raise = times > 100 ? whole - Math.min(whole, s.timesMin ?? whole) : Infinity;
+    const r = { net: 0, night: 0, over: 0, rest: 0, times: 0, days: [0, 0], rate, bonus, pay: 0, parts: {} };
+    const wage = cents(rate), units = { base: 0, times: 0, rest: 0, night: 0, over: 0 };  // cents x minutes x percent, so nothing is rounded until the end
     for (let [a, b] of worked(s)) {
       while (a < b) {
-        const isOver = before + r.net >= DAILY, day = a >= DAY ? 1 : 0, clock = a % DAY;
+        const isOver = before + r.net >= DAILY, raised = r.net >= raise, day = a >= DAY ? 1 : 0, clock = a % DAY;
         let z = Math.min(b, marks.find(m => m > a));
         if (!isOver) z = Math.min(z, a + DAILY - before - r.net);
+        if (!raised) z = Math.min(z, a + raise - r.net);
         const m = z - a, isNight = clock < 300 || clock >= 1320, isRest = !!s.holiday || restDay(d0 + day);
         r.net += m;
         r.days[day] += m;
         if (isNight) r.night += m;
         if (isOver) r.over += m;
         if (isRest) r.rest += m;
-        const plus = isRest ? bonus : 0;
-        units.base += m * rate * 100;
-        units.rest += m * plus * 100;
-        if (isNight && job.night) units.night += m * (rate + plus) * 25;
-        if (isOver && job.overtime) units.over += m * (rate + plus) * 25;
+        const more = isRest && !raised ? cents(bonus) : 0;
+        units.base += m * wage * 100;
+        if (raised) { r.times += m; units.times += m * wage * (times - 100); }
+        units.rest += m * more * 100;
+        if (isNight && job.night) units.night += m * (wage + more) * 25;
+        if (isOver && job.overtime && !raised) units.over += m * (wage + more) * 25;
         a = z;
       }
     }
-    let sum = 0;                                       // rounded as running totals: the parts always add up to the pay
-    for (const k in units) { sum += units[k]; r.parts[k] = Math.round(sum / 6000) - r.pay; r.pay += r.parts[k]; }
+    const unit = region === 'cn' ? 1 : 100;            // the smallest amount there is, in cents
+    let sum = 0, paid = 0;                             // rounded as running totals: the parts always add up to the pay
+    for (const k in units) { sum += units[k]; const all = Math.round(sum / (6000 * unit)) * unit; r.parts[k] = (all - paid) / 100; paid = all; }
+    const extra = Math.max(-paid, cents(coin(s.extra || 0))) || 0;
+    r.parts.extra = extra / 100;
+    r.pay = (paid + extra) / 100;
     return r;
   }
 
@@ -1079,14 +1171,14 @@ const Core = (() => {
     const jobs = new Map(data.jobs.map(j => [j.id, j]));
     const rows = data.shifts.filter(s => jobs.has(s.jobId)).map(s => ({ s, job: jobs.get(s.jobId), at: abs(s)[0] })).sort((a, b) => a.at - b.at);
     const ran = new Map(), fares = new Map(), perDay = new Map(), byDate = new Map(), carry = new Map();
-    const bump = (map, k, v) => map.set(k, (map.get(k) || 0) + v);
+    const bump = (map, k, v) => map.set(k, plus(map.get(k) || 0, v));
     for (const r of rows) {
       const k = `${r.job.id}|${r.s.date}`;
       Object.assign(r, calc(r.s, r.job, ran.get(k)));
       bump(ran, k, r.net);
       r.payDate = payDate(r.job, r.s.date);
       const f = `${r.job.id}|${r.payDate.slice(0, 7)}`;
-      r.fare = r.job.fareCap == null ? r.s.fare : Math.max(0, Math.min(r.s.fare, r.job.fareCap - (fares.get(f) || 0)));
+      r.fare = coin(r.job.fareCap == null ? r.s.fare : Math.max(0, Math.min(r.s.fare, plus(r.job.fareCap, -(fares.get(f) || 0)))));
       bump(fares, f, r.fare);
       r.days.forEach((m, i) => m && bump(perDay, dn(r.s.date) + i, m));
       byDate.set(r.s.date, [...(byDate.get(r.s.date) || []), r]);
@@ -1098,11 +1190,11 @@ const Core = (() => {
 
   /* Days, minutes and yen of any set of rows, listed the way a payslip does. */
   function tally(rows) {
-    const t = { count: rows.length, days: new Set(rows.map(r => r.s.date)).size, net: 0, pay: 0, fare: 0, total: 0, min: { rest: 0, night: 0, over: 0 }, parts: { base: 0, rest: 0, night: 0, over: 0 } };
+    const t = { count: rows.length, days: new Set(rows.map(r => r.s.date)).size, net: 0, pay: 0, fare: 0, total: 0, min: { times: 0, rest: 0, night: 0, over: 0 }, parts: { base: 0, times: 0, rest: 0, night: 0, over: 0, extra: 0 } };
     for (const r of rows) {
-      t.net += r.net; t.pay += r.pay; t.fare += r.fare; t.total += r.pay + r.fare;
+      t.net += r.net; t.pay = plus(t.pay, r.pay); t.fare = plus(t.fare, r.fare); t.total = plus(t.total, r.pay, r.fare);
       for (const k in t.min) t.min[k] += r[k];
-      for (const k in t.parts) t.parts[k] += r.parts[k];
+      for (const k in t.parts) t.parts[k] = plus(t.parts[k], r.parts[k]);
     }
     return t;
   }
@@ -1114,14 +1206,14 @@ const Core = (() => {
     const sum = { wage: p.wage, fare: p.fare, doneWage: p.wage, doneFare: p.fare, net: 0, count: 0 };
     for (const r of model.rows) {
       if (+keyDate(r, data.settings.basis).slice(0, 4) !== year) continue;
-      sum.wage += r.pay; sum.fare += r.fare; sum.net += r.net; sum.count++;
-      if (r.s.date < now) { sum.doneWage += r.pay; sum.doneFare += r.fare; }
+      sum.wage = plus(sum.wage, r.pay); sum.fare = plus(sum.fare, r.fare); sum.net += r.net; sum.count++;
+      if (r.s.date < now) { sum.doneWage = plus(sum.doneWage, r.pay); sum.doneFare = plus(sum.doneFare, r.fare); }
     }
     return sum;
   }
   function wallState(sum, w) {
-    const used = sum.wage + (w.fare ? sum.fare : 0), done = sum.doneWage + (w.fare ? sum.doneFare : 0);
-    const left = w.limit - (w.strict ? 1 : 0) - used;  // "under 1.3M" leaves 1,299,999 at most
+    const used = plus(sum.wage, w.fare ? sum.fare : 0), done = plus(sum.doneWage, w.fare ? sum.doneFare : 0);
+    const left = plus(w.limit, w.strict ? -1 : 0, -used);  // "under 1.3M" leaves 1,299,999 at most
     return { used, done, left, level: left < 0 ? 'over' : used >= w.limit * .9 ? 'near' : 'ok' };
   }
   /* First and last work date whose pay counts toward `year`. */
@@ -1132,42 +1224,42 @@ const Core = (() => {
   function outlook(data, model, job, year, left, withFare, now) {
     const [first, last] = yearSpan(data, job, year), tries = [];
     for (let d = dn(now > first ? now : first); d <= dn(last); d++) {
-      const s = { id: '', jobId: job.id, date: ds(d), start: job.start, end: job.end, breaks: job.breaks, fare: job.fare, holiday: false, note: '' };
+      const s = newShift({ id: '', jobId: job.id, date: ds(d), start: job.start, end: job.end, breaks: job.breaks, fare: job.fare });
       if (!clash([-1, 0, 1].flatMap(k => model.byDate.get(ds(d + k)) || []).map(r => r.s), s)) tries.push(s);
     }
     /* A new shift can only touch this job, on that date (overtime) or in that pay month (commuting cap). Shifts after `last` stay out:
        in a pay month across the year end they would give their share of the cap back and make the new dates look cheaper than they are. */
     const lo = add(first, -31), own = data.shifts.filter(s => s.jobId === job.id && s.date >= lo && s.date <= last);
     const was = derive({ ...data, shifts: own }), next = derive({ ...data, shifts: [...own, ...tries] });
-    const worth = (rows, fare) => rows.reduce((n, r) => n + r.pay + (fare ? r.fare : 0), 0), on = (m, date) => worth(m.byDate.get(date) || []);
+    const worth = (rows, fare) => rows.reduce((n, r) => plus(n, r.pay, fare ? r.fare : 0), 0), on = (m, date) => worth(m.byDate.get(date) || []);
     /* What the free dates of one pay month would add, without fares. */
     const wages = new Map();
-    for (const s of tries) { const k = payDate(job, s.date).slice(0, 7); wages.set(k, [...(wages.get(k) || []), on(next, s.date) - on(was, s.date)]); }
+    for (const s of tries) { const k = payDate(job, s.date).slice(0, 7); wages.set(k, [...(wages.get(k) || []), plus(on(next, s.date), -on(was, s.date))]); }
     /* The cap is shared by one pay month: once it is used up, further shifts there cost only their wage. Taking the highest wages first, each with the
        fare still left under the cap, gives steps that only ever fall. So the n largest steps of all months are the dearest n dates there can be. */
     const single = [], steps = [];
     for (const [month, list] of wages) {
-      let cap = !withFare ? 0 : job.fareCap == null ? Infinity : Math.max(0, job.fareCap - (was.fares.get(`${job.id}|${month}`) || 0));
-      const alone = Math.min(job.fare, cap);
+      let cap = !withFare ? 0 : job.fareCap == null ? Infinity : Math.max(0, plus(job.fareCap, -(was.fares.get(`${job.id}|${month}`) || 0)));
+      const alone = coin(Math.min(job.fare, cap));
       for (const wage of list.sort((a, b) => b - a)) {
-        const fare = Math.min(job.fare, cap);
-        single.push(wage + alone);
-        steps.push(wage + fare);
-        cap -= fare;
+        const fare = coin(Math.min(job.fare, cap));
+        single.push(plus(wage, alone));
+        steps.push(plus(wage, fare));
+        cap = plus(cap, -fare);
       }
     }
     steps.sort((a, b) => b - a);
     let safe = 0;
-    for (let sum = 0; safe < steps.length && sum + steps[safe] <= left; safe++) sum += steps[safe];
-    return { first, last, closed: now > last, dates: tries.length, all: worth(next.rows, withFare) - worth(was.rows, withFare) <= left, safe, high: Math.max(0, ...single), low: tries.length ? Math.min(...single) : 0 };
+    for (let sum = 0; safe < steps.length && plus(sum, steps[safe]) <= left; safe++) sum = plus(sum, steps[safe]);
+    return { first, last, closed: now > last, dates: tries.length, all: plus(worth(next.rows, withFare), -worth(was.rows, withFare)) <= left, safe, high: Math.max(0, ...single), low: tries.length ? Math.min(...single) : 0 };
   }
   function payouts(model, now) {
     const by = new Map();
     for (const r of model.rows) {
       if (r.payDate < now) continue;
       const p = by.get(r.payDate) || { date: r.payDate, total: 0, jobs: new Map() };
-      p.total += r.pay + r.fare;
-      p.jobs.set(r.job, (p.jobs.get(r.job) || 0) + r.pay + r.fare);
+      p.total = plus(p.total, r.pay, r.fare);
+      p.jobs.set(r.job, plus(p.jobs.get(r.job) || 0, r.pay, r.fare));
       by.set(r.payDate, p);
     }
     return [...by.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -1227,6 +1319,7 @@ const Core = (() => {
 
   /* ---------- entering shifts ---------- */
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+  const newShift = over => ({ id: uid(), fare: 0, holiday: false, times: 100, timesMin: null, extra: 0, note: '', ...over });
   function clash(shifts, s) {
     const [a, b] = abs(s);
     return shifts.find(x => { if (x.id === s.id) return false; const [c, d] = abs(x); return a < d && c < b; }) || null;
@@ -1246,16 +1339,15 @@ const Core = (() => {
     const n = Math.min(len, fit[1] - fit[0]), a = (fit[2] === 'after' ? fit[0] : fit[1] - n) - o;
     return { start: toTime(a), end: toTime(a + n) };
   }
+  /* On the chosen weekdays from one date to another, or on `dates` that were picked one by one. */
   function planBatch(shifts, o) {
     const out = [], busy = new Map(), take = s => busy.set(s.date, [...(busy.get(s.date) || []), s]);
     let clashes = 0, holidays = 0;
     shifts.forEach(take);
-    for (let d = dn(o.from); d <= dn(o.to); d++) {
-      const date = ds(d);
-      if (!o.weekdays.includes(dowN(d))) continue;
+    for (const date of o.dates || Array.from({ length: dn(o.to) - dn(o.from) + 1 }, (_, i) => add(o.from, i)).filter(d => o.weekdays.includes(dow(d)))) {
       if (o.skipHolidays && holiday(date)) { holidays++; continue; }
-      const s = { id: uid(), jobId: o.jobId, date, start: o.start, end: o.end, breaks: o.breaks, fare: o.fare, holiday: false, note: '' };
-      if (clash([-1, 0, 1].flatMap(k => busy.get(ds(d + k)) || []), s)) { clashes++; continue; }  // every shift is shorter than a day, so only neighbours can overlap
+      const s = newShift({ jobId: o.jobId, date, start: o.start, end: o.end, breaks: o.breaks, fare: o.fare });
+      if (clash([-1, 0, 1].flatMap(k => busy.get(add(date, k)) || []), s)) { clashes++; continue; }  // every shift is shorter than a day, so only neighbours can overlap
       out.push(s); take(s);
     }
     return { add: out, clashes, holidays };
@@ -1264,7 +1356,7 @@ const Core = (() => {
   /* ---------- defaults, validation, migration ---------- */
   const PREFS = {
     region: ['jp', 'cn'], lang: ['ja', 'zh'], theme: ['light', 'dark', 'auto'], scene: ['season', 'sakura', 'forest', 'momiji', 'winter', 'starry'], card: ['standard', 'soft'],
-    fxMode: ['full', 'rail', 'off'], events: ['on', 'off'], font: ['gothic', 'mincho', 'maru', 'mono'], bgMotion: ['on', 'off'], textHalo: ['soft', 'off'],
+    fxMode: ['full', 'rail', 'off'], events: ['on', 'off'], font: ['gothic', 'mincho', 'maru', 'mono'], bgMotion: ['on', 'off'], textHalo: ['soft', 'stroke', 'pill', 'off'], weekStart: ['mon', 'sun'],
     cardAlpha: Array.from({ length: 21 }, (_, i) => 100 - i * 5), veil: [15, 0, 5, 10, 20, 25, 30, 35, 40, 45, 50, 55, 60],  // percent
     blur: Array.from({ length: 21 }, (_, i) => i),     // px
   };
@@ -1273,18 +1365,19 @@ const Core = (() => {
   const WALL_IDS = ['young', 'si', 'tax', 'custom'];
   /* Stored values are read through these. `odd` counts everything that could not be used as it was: replaced, cut or left out. JSON turns NaN into null, so
      null is no number. Versions 1 and 2 had fewer fields, so there a missing one does not count. Since version 3 all of them are always written (`whole`): there a gap is damage. */
-  let odd = 0, whole = false;
+  let odd = 0, whole = false, strict = false;            // strict: since version 5 a number written as text counts as well
   const gap = v => v === undefined && !whole;
   const use = (v, ok, other) => { if (!ok && !gap(v)) odd++; return ok ? v : other; };
   const keep = (items, ok) => { const good = items.filter(ok); odd += items.length - good.length; return good; };
   const pick = (v, list, def = list[0]) => use(v, list.includes(v), def);
   const bool = (v, def) => use(v, typeof v === 'boolean', def);
-  const int = (v, lo, hi, def) => {
+  const int = (v, lo, hi, def, unit = 1) => {
     const n = typeof v === 'number' || (typeof v === 'string' && v.trim()) ? Number(v) : NaN;
-    const out = Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : def;
-    if (!gap(v) && n !== out) odd++;
+    const out = Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n * unit) / unit)) : def;
+    if (!gap(v) && (n !== out || (strict && typeof v !== 'number'))) odd++;
     return out;
   };
+  const cash = (v, lo, hi, def) => int(v, lo, hi, def, 100);
   const text = (v, max) => { const s = typeof v === 'string' ? v.slice(0, max) : ''; if (v !== s && (whole || v != null)) odd++; return s; };
   const isDict = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const dict = (v, other = {}) => use(v, isDict(v), other);
@@ -1313,7 +1406,7 @@ const Core = (() => {
   const newJob = (over = {}) => ({
     id: uid(), name: '', preset: 'default', color: 0, archived: false,
     rates: [{ from: BASE, rate: region === 'cn' ? 25 : 1200, bonus: 0 }], start: '11:00', end: '21:30', breaks: [{ start: '15:00', end: '16:00' }],
-    weekdays: [3, 0], closeDay: 31, payOffset: 1, payDay: 5, night: region === 'jp', overtime: region === 'jp', fare: 0, fareCap: null, ...over,
+    weekdays: [3, 0], closeDay: 31, payOffset: 1, payDay: 5, night: region === 'jp', overtime: region === 'jp', fare: 0, fareCap: null, slots: [], ...over,
   });
   const newData = () => ({
     app: APP, schema: SCHEMA, rev: 0, jobs: [newJob()], shifts: [], vacations: [], priors: {}, dayNotes: {},
@@ -1329,10 +1422,13 @@ const Core = (() => {
   /* One of the eight colours by its number, or since v1.5.1 a colour of one's own. */
   const isTint = c => typeof c === 'string' && /^#[\da-f]{6}$/.test(c);
   const cleanBreaks = v => keep(keep(list(v), b => isTime(b.start) && isTime(b.end) && b.start !== b.end), (b, i) => i < 6).map(b => ({ start: b.start, end: b.end }));
+  /* The usual hours of a workplace with several shifts a day: early, late and so on, each with at most one break. */
+  const cleanSlots = v => keep(keep(list(v), x => isTime(x.start) && isTime(x.end) && x.start !== x.end), (x, i) => i < SLOT_MAX)
+    .map(x => ({ name: text(x.name, 12), start: x.start, end: x.end, breaks: keep(cleanBreaks(x.breaks), (b, i) => i < 1) }));
   function cleanJob(j) {
     const d = newJob(), seen = new Set();
     const rates = keep(list(j.rates), r => isDate(r.from) && !seen.has(r.from) && seen.add(r.from))
-      .map(r => ({ from: r.from, rate: int(r.rate ?? null, 0, 100000, 1200), bonus: int(r.bonus, 0, 100000, 0) })).sort((a, b) => (a.from < b.from ? -1 : 1));
+      .map(r => ({ from: r.from, rate: cash(r.rate ?? null, 0, 100000, 1200), bonus: cash(r.bonus, 0, 100000, 0) })).sort((a, b) => (a.from < b.from ? -1 : 1));
     if (!rates.length) odd++;                          // a wage cannot be guessed: the default below only keeps the page working
     return {
       id: j.id, name: text(j.name, 30), preset: pick(j.preset, ['default', 'cafe', 'books', 'hotel']), color: isTint(j.color) ? j.color : int(j.color, 0, 7, 0), archived: bool(j.archived, false),
@@ -1341,7 +1437,7 @@ const Core = (() => {
       weekdays: [...new Set(keep(use(j.weekdays, Array.isArray(j.weekdays), d.weekdays), w => Number.isInteger(w) && w >= 0 && w <= 6))],
       closeDay: int(j.closeDay, 1, 31, 31), payOffset: int(j.payOffset, 0, 3, 1), payDay: int(j.payDay, 1, 31, 5),
       night: bool(j.night, true), overtime: bool(j.overtime, true),
-      fare: int(j.fare, 0, 100000, 0), fareCap: j.fareCap === null ? null : int(j.fareCap, 0, 1000000, null),
+      fare: cash(j.fare, 0, 100000, 0), fareCap: j.fareCap === null ? null : cash(j.fareCap, 0, 1000000, null), slots: cleanSlots(j.slots),
     };
   }
 
@@ -1359,6 +1455,10 @@ const Core = (() => {
       return { ...d, schema: 3, prefs: d.prefs || s, settings: { ...s, studentMode: s.studentMode ?? s.student }, priors: d.priors || d.ytd || {} };
     },
     3: d => ({ dayNotes: {}, ...d, schema: 4, ...(Array.isArray(d.jobs) && { jobs: d.jobs.map(firstWage) }) }),  // up to v1.3: everything but the notes of the days
+    4: d => {                                          // up to v1.5: no usual hours to choose from, no higher rate and no extra amount for one shift. The goal came later than version 4 itself
+      const fill = (items, more) => (Array.isArray(items) ? items.map(x => (isDict(x) ? { ...more, ...x } : x)) : items);
+      return { ...d, schema: 5, jobs: fill(d.jobs, { slots: [] }), shifts: fill(d.shifts, { times: 100, timesMin: null, extra: 0 }), ...(isDict(d.settings) && { settings: { goal: 50000, goalFare: true, ...d.settings } }) };
+    },
   };
   /* The form of v1.3 took a raise for the very day of the first wage. It replaced that wage at once, so the first one never counted on any day. */
   const firstWage = j => (Array.isArray(j?.rates) && j.rates[0]?.from === BASE && j.rates[1]?.from === BASE ? { ...j, rates: j.rates.slice(1) } : j);
@@ -1368,6 +1468,7 @@ const Core = (() => {
     if (raw.schema > SCHEMA) throw new Error('newer');
     const from = raw.schema, base = newData();
     whole = from >= 3;
+    strict = from >= 5;
     odd = whole ? Object.keys(raw).filter(k => k !== 'prefs' && !Object.hasOwn(base, k)).length : 0;  // an unknown or misspelt part would be gone after the next save
     while (raw.schema < SCHEMA) raw = STEPS[raw.schema](raw);
 
@@ -1380,7 +1481,11 @@ const Core = (() => {
     let shifts = keep(list(raw.shifts ?? null), x => jobIds.has(x.jobId) && isDate(x.date) && isTime(x.start) && isTime(x.end) && x.start !== x.end).map(x => {
       const id = ids.has(x.id) ? uid() : idOf(x.id);
       ids.add(id);
-      return { id, jobId: x.jobId, date: x.date, start: x.start, end: x.end, breaks: cleanBreaks(x.breaks), fare: int(x.fare, 0, 100000, 0), holiday: bool(x.holiday, false), note: text(x.note, 80) };
+      const hours = { start: x.start, end: x.end, breaks: cleanBreaks(x.breaks) }, part = x.timesMin === null ? null : int(x.timesMin, 1, DAY, null), net = netOf(hours);
+      return {
+        id, jobId: x.jobId, date: x.date, ...hours, fare: cash(x.fare, 0, 100000, 0), holiday: bool(x.holiday, false), note: text(x.note, 80),
+        times: pick(x.times, TIMES), timesMin: part === null ? null : use(part, part <= net, net), extra: cash(x.extra, -100000, 100000, 0),
+      };
     });
     let busyUntil = -Infinity;                         // two shifts can never overlap, so neither can imported ones
     shifts = keep(shifts.sort((a, b) => abs(a)[0] - abs(b)[0]), x => {
@@ -1391,7 +1496,7 @@ const Core = (() => {
     });
 
     const priors = Object.fromEntries(keep(Object.entries(dict(raw.priors)), ([y, p]) => /^20\d\d$/.test(y) && isDict(p))
-      .map(([y, p]) => [y, { wage: int(p.wage, 0, 1e8, 0), fare: int(p.fare, 0, 1e8, 0) }]));
+      .map(([y, p]) => [y, { wage: cash(p.wage, 0, 1e8, 0), fare: cash(p.fare, 0, 1e8, 0) }]));
     const dayNotes = Object.fromEntries(keep(Object.entries(dict(raw.dayNotes)), ([d, n]) => isDate(d) && isDict(n))
       .map(([d, n]) => [d, tidyNote({ text: text(n.text, NOTE_MAX), weather: pick(n.weather, ['', ...WEATHER]), mood: pick(n.mood, ['', ...MOODS]) })]).filter(([, n]) => n));  // an empty one is no loss
     const day =v => { if (!v && !whole) v = ''; return use(v, v === '' || isDate(v), ''); };
@@ -1401,7 +1506,7 @@ const Core = (() => {
       settings: {
         studentMode: bool(s.studentMode, true), basis: pick(s.basis, ['pay', 'work']), wall: pick(s.wall, WALL_IDS),
         customLimit: int(s.customLimit, 1, 1e8, base.settings.customLimit), customFare: bool(s.customFare, false),
-        goal: s.goal === undefined ? base.settings.goal : int(s.goal, 1, 1e8, base.settings.goal), goalFare: s.goalFare === undefined || bool(s.goalFare, true),  // new in v1.5.0 without a new schema: a gap is no damage
+        goal: cash(s.goal, 1, 1e8, base.settings.goal), goalFare: bool(s.goalFare, true),
       },
       meta: { since: day(m.since), backup: day(m.backup), snooze: day(m.snooze) },
     };
@@ -1418,11 +1523,11 @@ const Core = (() => {
   const toCsv = table => '﻿' + table.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
 
   return {
-    APP, VERSION, SCHEMA, BASE, DAY, DAILY, WEEK_CAP, VAC_CAP, WEATHER, MOODS, NOTE_MAX, PREFS, RULES, WALL_IDS, holidayYears,
+    APP, VERSION, SCHEMA, BASE, DAY, DAILY, WEEK_CAP, VAC_CAP, WEATHER, MOODS, NOTE_MAX, TIMES, SLOT_MAX, PREFS, RULES, WALL_IDS, holidayYears, plus,
     pad, dn, ds, add, dow, lastDay, shiftMonth, clampDate, isDate, isTime, toMin, toTime, locate, holiday, holidaysKnown, nextHoliday, restDay, duty, breaks, duties, customs, custom,
-    rulesFor, wall, span, rateAt, calc, cycleOk, payDate, payPeriod, lastWorkday, derive, tally, byJob, keyDate, yearSum, wallState, yearSpan, outlook, payouts,
+    rulesFor, wall, span, rateAt, netOf, calc, cycleOk, payDate, payPeriod, lastWorkday, derive, tally, byJob, keyDate, yearSum, wallState, yearSpan, outlook, payouts,
     week, scan, worst, peak, mergeAlerts, capacity, longDays, uid, clash, freeSlot, planBatch,
-    sceneOf, look, newJob, newData, tidyNote, migrate, toCsv,
+    sceneOf, look, newJob, newShift, newData, tidyNote, migrate, toCsv,
   };
 })();
 </script>
@@ -1444,10 +1549,9 @@ const dress = p => {
     el.style.setProperty('--own-card', p.cardTint);
     el.style.setProperty('--own-onaccent', lum(p.cardTint) > .42 ? '#141a22' : '#ffffff');
   } else { el.style.removeProperty('--own-card'); el.style.removeProperty('--own-onaccent'); }
-  if (p.inkTint) {
-    el.style.setProperty('--own-ink', p.inkTint);
-    el.dataset.inkTone = lum(p.inkTint) > .42 ? 'light' : 'dark';
-  } else { el.style.removeProperty('--own-ink'); delete el.dataset.inkTone; }
+  if (p.inkTint) el.style.setProperty('--own-ink', p.inkTint); else el.style.removeProperty('--own-ink');
+  el.dataset.inkTone = (p.inkTint ? lum(p.inkTint) > .42 : el.dataset.theme === 'dark') ? 'light' : 'dark';
+  document.querySelector('[name="theme-color"]').content = getComputedStyle(el).getPropertyValue('--ground').trim();
 };
 const readLook = () => {
   let saved = null, book = null;
@@ -1504,7 +1608,7 @@ try { document.documentElement.toggleAttribute('data-paper', /wallpaper/.test(lo
 /* Interface text. key: [日本語, 简体中文]; {x} is filled in by t(). In China mode key_cn comes first, where there is one. */
 const WORDS = {
   /* basics */
-  offline: ['このページは通信しません', '本页面不会联网'],
+  offline: ['記録も壁紙もこの端末の外に出ません。外部のサイトとは通信しません。', '记录和壁纸都不会离开本设备，也不会连接任何外部网站。'],
   skip: ['本文へ移動', '跳到正文'],
   menu: ['メニュー', '主菜单'],
   nav_home: ['シフト', '班次'],
@@ -1566,6 +1670,8 @@ const WORDS = {
   p_rest: ['土日祝の加算', '周末节假日津贴'],
   p_night: ['深夜 +25%', '深夜 +25%'],
   p_over: ['残業 +25%', '加班 +25%'],
+  p_times: ['倍率の加算', '倍率加成'],
+  p_extra: ['手当・控除', '额外补助/扣款'],
   p_total: ['合計', '合计'],
   byJob: ['勤務先ごとの内訳', '各工作单位明细'],
   slipTitle: ['{y}年{m}月の給料明細', '{y}年{m}月工资明细'],
@@ -1607,6 +1713,22 @@ const WORDS = {
   viewAs: ['表示の切り替え', '显示方式'],
   cal: ['カレンダー', '日历'],
   list: ['一覧', '列表'],
+  copy: ['シフトをコピー', '复制排班'],
+  copied: ['シフトの一覧をコピーしました', '已复制本月排班'],
+  copyFail: ['コピーできませんでした', '未能复制到剪贴板'],
+  copyTitle: ['{y}年{m}月のシフト', '{y}年{m}月排班'],
+  shot: ['画像で保存', '存排班图'],
+  shotPay: ['今月の見込み給料をのせる', '显示本月预计工资'],
+  shotSave: ['PNGを保存', '下载PNG'],
+  shotDone: ['画像を書き出しました。ダウンロードを確かめてください。', '已导出排班图，请确认图片已下载。'],
+  payMark: ['給', '薪'],
+  payToday: ['本日の給料日：{l}', '今日发薪：{l}'],
+  payThen: ['この日の給料日：{l}', '当日发薪：{l}'],
+  payEach: ['{j} 見込み {v}', '{j} 预计 {v}'],
+  find: ['ひとこと・メモ・勤務先を検索', '搜索随笔、备注、工作单位'],
+  found: ['すべての記録から{n}日', '全部记录中找到{n}天'],
+  foundMost: ['すべての記録から{n}日（新しい100日を表示）', '全部记录中找到{n}天（显示最近100天）'],
+  foundNone: ['あてはまる記録はありません。', '没有符合条件的记录。'],
   addShift: ['シフトを追加', '添加班次'],
   batch: ['まとめて入力', '批量添加'],
   more: ['その他', '更多'],
@@ -1666,6 +1788,25 @@ const WORDS = {
   brkOut: ['勤務時間の外にある休憩は差し引きません。', '不在上班时间内的休息不会扣除。'],
   fare: ['交通費', '交通费'],
   fareEach: ['交通費(1回あたり)', '交通费（每次）'],
+  perks: ['残業・手当', '加班与补助'],
+  nothing: ['なし', '无'],
+  restShort: ['休日あつかい', '按休息日计算'],
+  times: ['給料の倍率', '工资倍率'],
+  timesHint: ['ふだんの給料を含めてN倍', '含平时工资共 N 倍'],
+  times100: ['標準', '默认'],
+  timesN: ['{n}倍', '{n}倍'],
+  partOf: ['一部の時間だけ', '仅部分工时'],
+  partHint: ['勤務の終わりから数えます', '从下班时间往前算'],
+  ePart: ['倍率をかける時間は、1分〜{h}で入れてください。', '倍率工时请填写1分钟～{h}。'],
+  extra: ['この日の手当・控除', '额外补助 / 扣款'],
+  extraHint: ['控除はマイナスで入力（例：-20）', '扣款请填负数，如 -20'],
+  sign: ['プラスとマイナスを切り替え', '切换正负'],
+  extraFloor: ['控除がこのシフトの給料を超えるため、給料は¥0で計算します。', '扣款超过本班工资，本班工资按 ¥0 计算。'],
+  slots: ['よく使う時間', '常用时段'],
+  slotsFold: ['よく使う時間帯（{n}/4）', '常用时段模板（{n}/4）'],
+  slotAdd: ['時間帯を追加', '添加时段'],
+  slotDel: ['この時間帯を消す', '删除这个时段'],
+  slotNames: ['早番,中番,遅番,夜勤', '早班,中班,晚班,夜班'],
   allRest: ['全時間を休日あつかいにする', '整个班次按休息日计算'],
   allRestHint: ['土日と祝日は自動で判定します。会社が決めた休日などに使ってください。', '周末和日本节假日会自动判断。公司另定的休息日可以勾选。'],
   note: ['シフトのメモ', '班次备注'],
@@ -1691,10 +1832,14 @@ const WORDS = {
   eBrk: ['休憩の開始と終了を入れてください。', '请填写休息的开始和结束时间。'],
   eZero: ['休憩を引くと実働が0分になります。', '扣除休息后，实际工时为0。'],
   eNum: ['0〜{n}の整数で入れてください。', '请输入0～{n}的整数。'],
+  eNum_cn: ['0〜{n}の金額を、小数2桁までで入れてください。', '请输入0～{n}的金额，最多两位小数。'],
+  eSign: ['-{n}〜{n}の整数で入れてください。', '请输入-{n}～{n}的整数。'],
+  eSign_cn: ['-{n}〜{n}の金額を、小数2桁までで入れてください。', '请输入-{n}～{n}的金额，最多两位小数。'],
   eClash: ['{d} {a}({j})と時間が重なっています。', '与{d} {a}（{j}）时间重叠。'],
   eRange: ['終わりの日は、始まりの日と同じかそれより後にしてください。', '结束日期不能早于开始日期。'],
   eYear: ['期間は1年以内にしてください。', '时间范围请控制在1年以内。'],
   eWeek: ['曜日を1つ以上選んでください。', '请至少选择一个星期几。'],
+  ePick: ['日付を1つ以上選んでください。', '请点选日期。'],
   eNone: ['この条件で追加できるシフトはありません。', '按这个条件没有可添加的班次。'],
   eRate: ['昇給の日付が空か、重なっています。', '加薪日期未填写或重复。'],
   eRateBase: ['昇給の日付は、{d}より後にしてください。その日までは「はじめの時給」を使います。', '加薪日期必须晚于{d}。在此之前使用「最初的时薪」。'],
@@ -1730,6 +1875,9 @@ const WORDS = {
   from: ['始まり', '开始日期'],
   to: ['終わり', '结束日期'],
   weekdays: ['曜日', '星期'],
+  by: ['日付の選び方', '选择方式'],
+  byWeek: ['曜日で選ぶ', '按星期'],
+  byDates: ['日付を選ぶ', '点选日期'],
   skipHol: ['日本の祝日は入れない', '跳过日本节假日'],
   plan: ['{n}回分を追加します', '将添加{n}个班次'],
   planClash: ['時間が重なる{n}回は入れません', '{n}个因时间重叠而跳过'],
@@ -1827,6 +1975,10 @@ const WORDS = {
   yenNote: ['金額は日本円、税金などを引く前の目安です。', '金额均为日元，是扣除税金等之前的估算值。'],
 
   /* settings */
+  basics: ['基本', '常用'],
+  weekStart: ['週のはじまり', '每周起始日'],
+  mon: ['月曜', '周一'],
+  sun: ['日曜', '周日'],
   jobs: ['勤務先', '工作单位'],
   job_default: ['アルバイト', '打工'],
   job_cafe: ['カフェ', '咖啡店'],
@@ -1875,9 +2027,9 @@ const WORDS = {
   overOn: ['1日8時間を超えた分は25%増し', '每天超过8小时的部分加成25%'],
   fareCap: ['交通費の月上限', '交通费每月上限'],
   fareCapHint: ['空欄なら上限なし', '留空表示没有上限'],
-  track: ['時間の上限', '工时上限'],
+
   student: ['留学生の週28時間を確認する', '检查留学生每周28小时'],
-  studentHint: ['留学生でない場合はオフにできます。', '不是留学生时可以关闭。'],
+
   look: ['見た目', '外观'],
   scene: ['風景', '风景'],
   s_season: ['季節に合わせる', '随四季变化'],
@@ -1886,9 +2038,9 @@ const WORDS = {
   s_momiji: ['紅葉の余白', '红叶余白'],
   s_winter: ['雪の余白', '冬雪余白'],
   s_starry: ['星夜の余白', '星夜余白'],
-  seasonHint: ['「季節に合わせる」は、端末の日付に合わせて切り替わります。3〜5月は桜、6〜8月は森、9〜11月は紅葉、12〜2月は雪です。', '「随四季变化」会按设备日期切换：3～5月为樱花，6～8月为森林，9～11月为红叶，12～2月为冬雪。'],
+
   events: ['季節の行事を表示', '显示日本季节行事'],
-  eventsHint: ['節分、七夕、クリスマスなどを、カレンダーに小さく添えます。給料の計算には入りません。', '在日历中以小字显示节分、七夕、圣诞节等，不计入工资加成。'],
+
   theme: ['明るさ', '明暗'],
   auto: ['端末に合わせる', '跟随系统'],
   light: ['ライト', '浅色'],
@@ -1900,43 +2052,38 @@ const WORDS = {
   full: ['画面全体', '全屏'],
   rail: ['ひかえめ', '局部'],
   off: ['オフ', '关闭'],
-  fxHint: ['花びら・紅葉・雪・星・木もれ日が、カードの後ろでゆっくり動きます。「ひかえめ」は左の帯（スマートフォンでは上の帯）だけで動きます。', '花瓣、红叶、雪、星光和林间光点会在卡片后面缓慢飘动。「局部」只在左侧边栏（手机为顶部）显示。'],
-  motionOs: ['端末の設定で動きを減らしているため、いまは止めています。', '系统已设置减少动态效果，目前保持静止。'],
+  motionOs: ['端末の設定で停止中', '系统已减少动态效果'],
   lookReset: ['見た目を最初に戻す', '恢复默认外观'],
   lookDone: ['見た目を最初に戻しました', '已恢复默认外观'],
   own: ['見た目のカスタマイズ', '外观自定义'],
   ownHint: ['選んだ壁紙とフォントは、この端末のブラウザの中だけに保存します。バックアップのファイルには入らず、インターネットにも送りません。', '选择的壁纸和字体只保存在本设备的浏览器中，不会写入备份文件，也不会上传到网络。'],
   paper: ['壁紙', '壁纸'],
-  paperHint: ['画像（JPEG・PNG・WebP・GIF・AVIF）か短い動画（MP4・WebM）を1つ選べます。30MBまで。', '可以选择一张图片（JPEG、PNG、WebP、GIF、AVIF）或一段短视频（MP4、WebM），不超过30MB。'],
-  paperSharp: ['画像も動画も圧縮しません。「背景のぼかし」を0pxにすると、いちばんくっきり見えます。', '不会压缩原图与视频；将背景模糊设为 0px 可呈现最锐利画面。'],
+  paperHint: ['端末内のみ・30MBまで', '仅存本机 · ≤30MB'],
   paperPick: ['壁紙を選ぶ', '选择壁纸'],
   paperSwap: ['別の壁紙にする', '更换壁纸'],
   paperOff: ['元の風景に戻す', '恢复内置风景'],
   paperStop: ['動きを止める', '暂停动态壁纸'],
   paperGo: ['動かす', '播放动态壁纸'],
   veil: ['背景をやわらげる', '背景遮罩'],
-  veilHint: ['ライトでは明るく、ダークでは暗い幕を壁紙に重ねて、文字を読みやすくします。', '在壁纸上叠加一层遮罩：浅色时变柔和，深色时压暗，让文字更清楚。'],
-  veilNone: ['壁紙を選ぶと使えます。', '选择壁纸后可以使用。'],
+
   cardAlpha: ['カードの不透明度', '卡片不透明度'],
-  alphaHint: ['0%で完全に透明、100%で透けません。カード、カレンダー、給料のカード、シフトの色がまとめて変わります。文字は薄くなりません。', '0%为完全透明，100%为完全不透明。卡片、日历、工资主卡和班次的底色会一起变化，文字不会变淡。'],
+
   blur: ['背景のぼかし', '背景模糊度'],
-  blurHint: ['0pxではぼかしません。カードの不透明度を100%より下げると、カードの後ろに効きます。', '0px为不模糊。卡片不透明度低于100%时，对卡片背后的画面生效。'],
-  textHalo: ['透けた時の文字の影', '透明时文字阴影'],
-  haloSoft: ['かるく', '柔和'],
-  haloOff: ['なし', '关闭'],
-  haloHint: ['カードの不透明度を下げたときの文字の影。壁紙の上で文字が重く見えるときは「なし」にできます。', '调低卡片不透明度时的文字轻阴影；觉得黑夜或透明下字边太重时可关闭。'],
+  textHalo: ['透けた時の文字', '透明时文字样式'],
+  halo_soft: ['かるく', '柔和'],
+  halo_stroke: ['ふちどり', '描边'],
+  halo_pill: ['ラベル', '胶囊'],
+  halo_off: ['なし', '关闭'],
   cardTint: ['カード・ボタンの色', '卡片与按钮颜色'],
-  cardTintHint: ['カードの地色、ボタン、ゲージの色を好きな色に変えられます。空にすると風景の色に戻ります。', '可自定义界面卡片底色、按钮与进度条颜色；点「默认」可恢复随当前风景配色。'],
   inkTint: ['文字の色', '字体颜色'],
-  inkTintHint: ['壁紙に合う文字の色を自由に選べます。入力画面は読みやすさのためテーマ色のままです。', '可自由更换页面字体颜色以搭配壁纸；弹窗表单会自动保持高对比可读。'],
   tintAuto: ['標準', '默认'],
   font: ['フォント', '字体'],
   f_gothic: ['ゴシック（標準）', '默认无衬线'],
   f_mincho: ['明朝体', '手账明朝'],
   f_maru: ['丸ゴシック', '柔和圆体'],
   f_mono: ['等幅', '等宽数字'],
-  fontHint: ['この端末に入っている書体を使います。ない書体は、近いもので表示します。手持ちのフォント（TTF・OTF・WOFF・WOFF2、20MBまで）も読み込めます。', '使用本设备已安装的字体，没有时以相近的字体显示。也可以导入自己的字体文件（TTF、OTF、WOFF、WOFF2，不超过20MB）。'],
-  fontNow: ['読み込んだフォントで表示しています。ファイルにない文字は、上で選んだ書体になります。', '正在使用导入的字体。文件中没有的字，会以上面选择的字体显示。'],
+  fontFile: ['フォントファイル', '字体文件'],
+  fontHint: ['端末内のみ・20MBまで', '仅存本机 · ≤20MB'],
   fontPick: ['フォントを読み込む', '导入字体'],
   fontSwap: ['別のフォントにする', '更换字体'],
   fontOff: ['フォントを戻す', '清除自定义字体'],
@@ -1971,7 +2118,7 @@ const WORDS = {
   allRestHint_cn: ['土日、中国の法定休日、振替出勤は自動で判定します。会社が決めた休日などに使ってください。', '周末、法定节假日和调休上班会自动判断。公司另定的休息日可以勾选。'],
   skipHol_cn: ['中国の法定休日は入れない', '跳过法定节假日'],
   events_cn: ['節気と伝統の節日を表示', '显示节气与传统节日'],
-  eventsHint_cn: ['二十四節気、除夕、中秋などを、カレンダーに小さく添えます。給料の計算には入りません。', '在日历中以小字显示二十四节气、除夕、中秋等，不计入工资加成。'],
+
   coverage_cn: ['中国の法定休日と振替出勤、二十四節気、旧暦の節日は{a}〜{b}年を収録しています。', '收录了{a}～{b}年的国务院放假调休安排、二十四节气和农历节日。'],
   disclaimer_cn: ['計算結果は目安です。支給額は勤務先に、休日と振替出勤は国務院の通知で確かめてください。', '计算结果仅供参考。工资请向工作单位确认，放假与调休请以国务院通知为准。'],
   yenNote_cn: ['金額は人民元、税金などを引く前の目安です。', '金额均为人民币（元），是扣除税费等之前的估算值。'],
@@ -1985,8 +2132,14 @@ const WORDS = {
   goalOver: ['{y}の目標より多い', '比{y}的目标多'],
   goalDone: ['達成', '已达成'],
   goalPlan: ['予定で達成', '按安排可达成'],
-  book: ['記録の保管', '数据管理'],
-  bookHint: ['記録はこのブラウザの中だけにあります。閲覧データを消すと記録も消えるので、ときどきバックアップしてください。', '记录只保存在这个浏览器中。清除浏览数据时记录也会消失，请定期备份。'],
+  book: ['データとバックアップ', '数据与备份'],
+  bookHint: ['端末内のみ・定期的に保存を', '仅存本机，建议定期备份'],
+  bookLong: ['記録はこのブラウザの中だけにあります。閲覧データを消すと記録も消えるので、ときどきバックアップしてください。', '记录只保存在这个浏览器中。清除浏览数据时记录也会消失，请定期备份。'],
+  bookCopy: ['バックアップをコピー', '复制备份文本'],
+  bookCopied: ['バックアップの文字をコピーしました。メモアプリなどに貼り付けて保管してください。', '已复制备份文本，请粘贴到备忘录等处保存。'],
+  bookPaste: ['貼り付けて戻す', '粘贴恢复'],
+  pasteHint: ['コピーしたバックアップの文字を、ここに貼り付けてください。', '请把复制的备份文本粘贴到这里。'],
+  pasteDo: ['内容を確かめる', '读取备份'],
   backup: ['バックアップを保存', '导出备份'],
   restore: ['バックアップから戻す', '从备份恢复'],
   csv: ['CSVで書き出す', '导出CSV'],
@@ -1994,7 +2147,7 @@ const WORDS = {
   wipe: ['すべて消して最初から', '清除全部记录'],
   lastBackup: ['最後のバックアップ', '上次备份'],
   never: ['まだありません', '还没有'],
-  about: ['このアプリについて', '关于本应用'],
+  about: ['このアプリについて・くわしい説明', '关于与详细说明'],
   coverage: ['祝日は{a}〜{b}年、年収の壁は{c}〜{d}年の基準を収録しています。', '收录了{a}～{b}年的日本节假日，以及{c}～{d}年的年收标准。'],
   disclaimer: ['計算結果は目安です。支給額は勤務先、在留資格は学校か出入国在留管理庁、税金や社会保険は税務署・市区町村・年金事務所に確かめてください。', '计算结果仅供参考。工资请向工作单位确认，在留资格请向学校或出入国在留管理厅确认，税金和社会保险请向税务署、市区町村、年金事务所确认。'],
 
@@ -2057,6 +2210,9 @@ const WORDS = {
     '出勤日期,星期,工作单位,开始,结束,休息(分钟),实际工时(分钟),深夜(分钟),加班(分钟),周末节假日(分钟),时薪(日元),周末节假日津贴(日元/小时),基本工资(日元),周末节假日津贴(日元),深夜加成(日元),加班加成(日元),工资(日元),交通费(日元),合计(日元),发薪日,班次备注'],
   csvHead_cn: ['勤務日,曜日,勤務先,開始,終了,休憩(分),実働(分),深夜(分),残業(分),土日祝(分),時給(元),土日祝の加算(元/時),基本給(元),土日祝の加算(元),深夜割増(元),残業割増(元),給料(元),交通費(元),合計(元),支給日,シフトのメモ',
     '出勤日期,星期,工作单位,开始,结束,休息(分钟),实际工时(分钟),深夜(分钟),加班(分钟),周末节假日(分钟),时薪(元),周末节假日津贴(元/小时),基本工资(元),周末节假日津贴(元),深夜加成(元),加班加成(元),工资(元),交通费(元),合计(元),发薪日,班次备注'],
+  csvTimes: ['倍率(%),倍率の時間(分),倍率の加算(元)', '工资倍率(%),倍率工时(分钟),倍率加成(元)'],
+  csvExtra: ['手当・控除(円)', '额外补助/扣款(日元)'],
+  csvExtra_cn: ['手当・控除(元)', '额外补助/扣款(元)'],
 
   /* the sample's own notes */
   sampleJot: ['バイトの帰り道、月がきれいだった。明日はゆっくり休もう。', '下班路上，月亮很美。明天好好休息吧。'],
@@ -2073,6 +2229,7 @@ const WORDS = {
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const S = {
     now: today(), view: 'home', month: null, year: 0, probe: '', list: false, only: 'all', slip: 'work',
+    find: '', sky: '', feel: '',                         // what the list is searched for: words, a weather, a mood
     data: null, model: null, prefs: null,
     saved: null, unsaved: false, lock: null, undo: null, // saved: the stored text last read or written; unsaved: storage refused the last write
     era: 0,                                              // goes up whenever stored records are loaded: whatever began in an earlier era is out of date
@@ -2111,6 +2268,9 @@ const WORDS = {
   const full = d => t('fullDay', { m: +d.slice(5, 7), d: +d.slice(8), w: t('week')[dow(d)] });
   const clock = s => `${s.start}–${s.end <= s.start ? t('next') : ''}${s.end}`;
   const jobName = j => j.name || t(`job_${j.preset}`);
+  const { plus } = Core;                                 // the only way to add money up
+  const weekDays = () => (S.prefs.weekStart === 'sun' ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 0]);
+  const lead = d => (dow(d) - weekDays()[0] + 7) % 7;    // days between the start of the week and this one
 
   /* ---------- storage ---------- */
   const FIELDS = ['jobs', 'shifts', 'vacations', 'priors', 'dayNotes', 'settings', 'meta'];
@@ -2244,18 +2404,49 @@ const WORDS = {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
   }
-  const backupFile = () => saveFile(`yohaku-backup-${stamp()}.json`, JSON.stringify({ ...S.data, prefs: S.prefs }, null, 1), 'application/json');
+  const backupText = () => JSON.stringify({ ...S.data, prefs: S.prefs }, null, 1);
+  const backupFile = () => saveFile(`yohaku-backup-${stamp()}.json`, backupText(), 'application/json');
   const originalFile = () => saveFile(`yohaku-original-${stamp()}.json`, S.lock.text, 'application/json');
+  /* What only some people use comes after the usual columns, and only when it is used. */
   function csvFile() {
-    const rows = S.model.rows.map(r => {
+    const all = S.model.rows, raised = all.some(r => r.times), extra = all.some(r => r.parts.extra);
+    const rows = all.map(r => {
       const [a, b] = Core.span(r.s);
-      return [r.s.date, t('week')[dow(r.s.date)], jobName(r.job), r.s.start, r.s.end, b - a - r.net, r.net, r.night, r.over, r.rest, r.rate, r.bonus, ...PARTS.map(k => r.parts[k]), r.pay, r.fare, r.pay + r.fare, r.payDate, r.s.note];
+      return [
+        r.s.date, t('week')[dow(r.s.date)], jobName(r.job), r.s.start, r.s.end, b - a - r.net, r.net, r.night, r.over, r.rest, r.rate, r.bonus, ...['base', 'rest', 'night', 'over'].map(k => r.parts[k]), r.pay, r.fare, plus(r.pay, r.fare), r.payDate, r.s.note,
+        ...(raised ? [r.times ? r.s.times : 100, r.times, r.parts.times] : []), ...(extra ? [r.parts.extra] : []),
+      ];
     });
-    saveFile(`yohaku-${stamp()}.csv`, Core.toCsv([t('csvHead').split(','), ...rows]), 'text/csv;charset=utf-8');
+    saveFile(`yohaku-${stamp()}.csv`, Core.toCsv([[t('csvHead'), raised && t('csvTimes'), extra && t('csvExtra')].filter(Boolean).join(',').split(','), ...rows]), 'text/csv;charset=utf-8');
   }
-  async function restore(file) {
-    let got, there;                                      // there: the region the backup comes from. Before v1.5.0 it was not written down, then the present one stays
-    try { const json = JSON.parse((await file.text()).replace(/^\uFEFF/, '')); got = Core.migrate(json); there = json.prefs?.region && got.prefs.region; } catch (e) { return toast(t(e.message === 'newer' ? 'newFile' : 'badFile')); }
+  /* The clipboard may be refused or missing: then the old way, through a text field that is there for a moment. Inside an open dialog, as nothing else can be selected. */
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch { /* the old way */ }
+    const was = document.activeElement, box = Object.assign(document.createElement('textarea'), { value: text, readOnly: true, className: 'sr' });
+    ($('dialog[open]') || document.body).append(box);
+    box.select();
+    let done = false;
+    try { done = document.execCommand('copy'); } catch { /* neither */ }
+    box.remove();
+    was.focus({ preventScroll: true });
+    return done;
+  }
+  /* The month as plain text to send to someone: neither money nor anything that was written down. */
+  function monthText() {
+    const [y, m] = S.month, rows = monthRows(), sum = Core.tally(rows);
+    return [
+      t('copyTitle', { y, m }), ...rows.map(r => `${md(r.s.date, false)}${t('paren', { v: t('wd', { d: t('week')[dow(r.s.date)] }) })} ${clock(r.s)} ${jobName(r.job)} ${dur(r.net)}`),
+      `${t('p_total')} ${[t('dayCount', { n: sum.days }), t('count', { n: sum.count }), dur(sum.net)].join(t('dot'))}`,
+    ].join('\n');
+  }
+  function readBackup(text) {
+    try {
+      const json = JSON.parse(text.replace(/^\uFEFF/, '')), got = Core.migrate(json);
+      return { got, there: json.prefs?.region && got.prefs.region };  // there: the region the backup comes from. Before v1.5.0 it was not written down, then the present one stays
+    } catch (e) { throw new Error(t(e.message === 'newer' ? 'newFile' : 'badFile')); }
+  }
+  async function restore(file) { try { replaceWith(readBackup(await file.text())); } catch (e) { toast(e.message); } }
+  function replaceWith({ got, there }) {
     const { jobs, shifts, vacations, dayNotes, meta } = got.data;
     const confirm = () => {
       const { lock } = S, mine = lock || S.data.meta.since;
@@ -2378,11 +2569,11 @@ const WORDS = {
   function sampleData() {
     const data = Core.newData(), monday = dn(S.now) - (dow(S.now) + 6) % 7, raise = `${S.now.slice(0, 4)}-10-01`;
     const pay = cn() ? { cafe: [28, 30, 3], books: [26, 3], hotel: [32, 5], fare: [4, 100, 6] } : { cafe: [1230, 1280, 0], books: [1200, 50], hotel: [1300, 100], fare: [420, 10000, 500] };
-    const cafe = Core.newJob({ preset: 'cafe', start: '17:00', end: '22:00', breaks: [], weekdays: [2, 4], fare: pay.fare[0], fareCap: pay.fare[1], rates: [{ from: Core.BASE, rate: pay.cafe[0], bonus: pay.cafe[2] }, { from: raise, rate: pay.cafe[1], bonus: pay.cafe[2] }] });
+    const cafe = Core.newJob({ preset: 'cafe', start: '17:00', end: '22:00', breaks: [], weekdays: [2, 4], slots: [{ name: '', start: '08:00', end: '13:00', breaks: [] }, { name: '', start: '17:00', end: '22:00', breaks: [] }], fare: pay.fare[0], fareCap: pay.fare[1], rates: [{ from: Core.BASE, rate: pay.cafe[0], bonus: pay.cafe[2] }, { from: raise, rate: pay.cafe[1], bonus: pay.cafe[2] }] });
     const books = Core.newJob({ preset: 'books', color: 2, start: '10:00', end: '16:00', breaks: [{ start: '13:00', end: '14:00' }], weekdays: [6], closeDay: 15, payOffset: 0, payDay: 25, rates: [{ from: Core.BASE, rate: pay.books[0], bonus: pay.books[1] }] });
     const hotel = Core.newJob({ preset: 'hotel', color: 6, start: '22:00', end: '06:00', breaks: [{ start: '02:00', end: '03:00' }], weekdays: [0], closeDay: 20, payDay: 10, fare: pay.fare[2], rates: [{ from: Core.BASE, rate: pay.hotel[0], bonus: pay.hotel[1] }] });
     for (let w = -56; w <= 7; w++) {                     // Tuesday and Thursday cafe, Saturday books (a long day every fourth week), every other Sunday night at the hotel
-      const put = (job, d, o) => data.shifts.push({ id: Core.uid(), jobId: job.id, date: Core.ds(monday + w * 7 + d), start: job.start, end: job.end, breaks: job.breaks, fare: job.fare, holiday: false, note: '', ...o });
+      const put = (job, d, o) => data.shifts.push(Core.newShift({ jobId: job.id, date: Core.ds(monday + w * 7 + d), start: job.start, end: job.end, breaks: job.breaks, fare: job.fare, ...o }));
       const short = (job, d, start, end, fare = job.fare) => put(job, d, { start, end, breaks: [], fare }), long = w % 4 === 0, lately = w > -9;
       put(cafe, 1);
       if (!long) put(cafe, 3); else if (lately) { short(cafe, 3, '09:00', '11:00'); short(books, 3, '13:00', '15:00'); }  // two and three short shifts a day: each of them once in four weeks, so every month has both
@@ -2423,6 +2614,8 @@ const WORDS = {
     download: 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14',
     upload: 'M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14',
     slip: 'M6 3.5h12v17l-3-2-3 2-3-2-3 2zM9 8.5h6M9 12.5h6',
+    copy: 'M9 8.5h10.5v12H9zM15 8.5v-5H4.5v12H9',
+    shot: 'M4 5h16v14H4zM4 16.5l4.5-4.5 4 4 3-3 4.500 4.500M15.500 8.800v.2',
     nib: 'M4.5 19.5 7 11l6-4.5 4.5 4.5L13 17zM4.5 19.5l5.7-5.7M15 4.5 19.5 9',
     cloudy: 'M7.5 18.5a4 4 0 0 1-.6-7.95 5.6 5.6 0 0 1 10.8 1.1 3.5 3.5 0 0 1-.7 6.85z',
     rainy: 'M12 3.5V5M3.8 13a8.2 8.2 0 0 1 16.4 0zM12 13v5.3a2.1 2.1 0 0 1-4.2 0',
@@ -2434,7 +2627,7 @@ const WORDS = {
   };
   PATHS.sunny = PATHS.sun;
   const icon = name => raw(`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${PATHS[name]}"/></svg>`);
-  const act = (name, label, o = {}) => h`<button type="button" class="btn ${o.kind}" data-act="${name}"${on(o.id != null, `data-id="${esc(o.id)}"`)}${on(o.about, `aria-label="${esc(`${label} ${o.about}`)}"`)}${on(o.off, 'disabled')}>${o.icon && icon(o.icon)}<span>${label}</span></button>`;
+  const act = (name, label, o = {}) => h`<button type="button" class="btn ${o.kind}" data-act="${name}"${on(o.id != null, `data-id="${esc(o.id)}"`)}${on(o.about, `aria-label="${esc(`${label} ${o.about}`)}"`)}${on(o.tip, `title="${esc(label)}"`)}${on(o.off, 'disabled')}>${o.icon && icon(o.icon)}<span>${label}</span></button>`;
   const iconAct = (name, label, ic, id) => h`<button type="button" class="btn ic" data-act="${name}"${on(id != null, `data-id="${esc(id)}"`)} aria-label="${label}" title="${label}">${icon(ic)}</button>`;
   const badge = level => h`<span class="badge ${level}">${icon(level)}${t(`lv_${level}`)}</span>`;
   const est = () => h` <small class="est">${t('est')}</small>`;
@@ -2446,8 +2639,8 @@ const WORDS = {
   };
   const jobTag = j => h`<span class="job" style="--j:${hue(j.color)}">${jobName(j)}</span>`;
   const tint = d => (Core.duty(d) ? '' : Core.holiday(d) || dow(d) === 0 ? 'sun' : dow(d) === 6 ? 'sat' : '');
-  /* One choice out of a few: native radios, so arrow keys and screen readers need no extra code. */
-  const seg = (name, label, value, options) => h`<fieldset class="seg"><legend class="sr">${label}</legend>${options.map(([v, text, lang]) => h`<label><input type="radio" name="${name}" value="${v}" data-on="${name}"${on(v === value, 'checked')}><span${on(lang, `lang="${lang}"`)}>${text}</span></label>`)}</fieldset>`;
+  /* One choice out of a few: native radios, so arrow keys and screen readers need no extra code. `heard`: it acts at once, otherwise it is a field of a form. */
+  const seg = (name, label, value, options, heard = true) => h`<fieldset class="seg"><legend class="sr">${label}</legend>${options.map(([v, text, lang]) => h`<label><input type="radio" name="${name}" value="${v}"${on(heard, `data-on="${name}"`)}${on(v === value, 'checked')}><span${on(lang, `lang="${lang}"`)}>${text}</span></label>`)}</fieldset>`;
   const toggle = (name, value, label, hint) => h`<label class="switch"><span>${label}${hint && h`<small>${hint}</small>`}</span><input type="checkbox" role="switch" data-on="${name}"${on(value, 'checked')}></label>`;
 
   const grade = (level, left, cap) => (level !== 'ok' ? level : left === 0 ? 'even' : left <= cap * .1 ? 'near' : 'ok');
@@ -2466,6 +2659,10 @@ const WORDS = {
   const active = () => S.data.jobs.filter(j => !j.archived);
   const jobOf = id => S.data.jobs.find(j => j.id === id);
   const bounds = () => [1, 31].map(d => Core.clampDate(...S.month, d));
+  const monthRows = () => { const [a, b] = bounds(); return S.model.rows.filter(r => r.s.date >= a && r.s.date <= b); };
+  /* The workplaces that pay on this day, and what each is expected to pay. One that has ended only counts while it still owes something. */
+  const payOn = d => S.data.jobs.filter(j => Core.clampDate(...d.split('-').slice(0, 2).map(Number), j.payDay) === d)
+    .map(job => ({ job, total: plus(...S.model.rows.filter(r => r.job === job && r.payDate === d).flatMap(r => [r.pay, r.fare])) })).filter(x => !x.job.archived || x.total);
   const hardest = () => { const [a, b] = bounds(); return Core.worst(Core.scan(S.model, a, b)) || Core.week(S.model, dn(a)); };
   const alerts = () => { const r = S.model.rows; return r.length ? Core.mergeAlerts(Core.scan(S.model, r[0].s.date, add(r[r.length - 1].s.date, 1))) : []; };
 
@@ -2508,9 +2705,16 @@ const WORDS = {
     return o.safe ? t('timesLeft', { n: o.safe }) : t(o.low <= st.left ? 'someRoom' : 'noRoom');
   }
 
-  const PARTS = ['base', 'rest', 'night', 'over'];
-  /* Every yen of a total in the order of a payslip. Lines without an amount stay, so two lists can be compared: only in China mode the two Japanese premiums have to be in use. */
-  const partList = x => h`<dl class="parts">${[...PARTS.filter(k => !cn() || x.parts[k] || k === 'base' || k === 'rest').map(k => [t(`p_${k}`), x.parts[k], x.min[k]]), [t('fare'), x.fare], [t('p_total'), x.total]].map(([k, v, m]) => h`<div class="${!v && 'nil'}"><dt>${k}${m > 0 && h` <small>${dur(m)}</small>`}</dt><dd>${yen(v)}</dd></div>`)}</dl>`;
+  const PARTS = ['base', 'times', 'rest', 'night', 'over', 'extra'];
+  /* Every yen of a total in the order of a payslip. The usual lines stay without an amount, so two lists can be compared: a higher rate, an extra amount and, in China mode, the two Japanese premiums have to be in use. */
+  function partList(x) {
+    const usual = cn() ? ['base', 'rest'] : ['base', 'rest', 'night', 'over'];
+    const lines = [...PARTS.filter(k => x.parts[k] || usual.includes(k)).map(k => [t(`p_${k}`), x.parts[k], x.min[k]]), [t('fare'), x.fare], [t('p_total'), x.total]], half = Math.ceil(lines.length / 2);
+    return h`<dl class="parts" style="--n:${half}">${lines.map(([k, v, m], i) => h`<div class="${[!v && 'nil', i === half && 'second'].filter(Boolean).join(' ')}"><dt>${k}${m > 0 && h` <small>${dur(m)}</small>`}</dt><dd>${yen(v)}</dd></div>`)}</dl>`;
+  }
+  /* What sets one shift apart from the others: a higher rate and for how long, an amount on top or off. */
+  const signed = v => `${v > 0 ? '+' : ''}${yen(v)}`;
+  const perks = s => [cn() && s.times > 100 && t('timesN', { n: s.times / 100 }) + (s.timesMin ? t('paren', { v: dur(s.timesMin) }) : ''), s.extra !== 0 && signed(s.extra)].filter(Boolean);
   /* One line per workplace: days, hours, yen, and its share of the total as a bar. */
   const shareRow = (x, all) => { const pct = all ? Math.round(x.total / all * 100) : 0; return h`<div class="share" style="--j:${hue(x.job.color)};--p:${pct}%"><p>${jobTag(x.job)}<b>${yen(x.total)}</b></p><i></i><small>${t('dayCount', { n: x.days })}${t('dot')}${dur(x.net)}<span>${pct}%</span></small></div>`; };
 
@@ -2537,7 +2741,7 @@ const WORDS = {
   /* ---------- home: three figures and one month of shifts. Where they come from is said on the pages behind them ---------- */
   function home() {
     const [a, b] = bounds(), watch = student(), w = hardest(), week = weekState(w), st = yearState(S.month[0]);
-    const rows = S.model.rows.filter(r => r.s.date >= a && r.s.date <= b), sum = Core.tally(rows);
+    const rows = monthRows(), sum = Core.tally(rows);
     const others = alerts().filter(x => x.to >= S.now && !(x.from <= w.from && w.to <= x.to)).length;
     const careful = (x, view, id) => x.level !== 'ok' && h`<p class="say">${x.badge} ${t('refer')} <a href="#${view}" data-act="how" data-id="${id}">${t('how')}</a></p>`;
     const keys = (S.list ? [] : [
@@ -2545,6 +2749,7 @@ const WORDS = {
       watch && w.min > 0 && h`<span class="${week.level}"><i class="span"></i>${t(w.kind === 'day' ? 'worstDay' : 'inWorst')}</span>`,
       [...S.model.carry.keys()].some(d => d >= a && d <= b) && h`<span><i class="late"></i>${t('carryKey')}</span>`,
       watch && S.data.vacations.some(v => v.from <= add(b, 6) && v.to >= add(a, -6)) && h`<span><i class="vac">${t('vacMark')}</i>${t('vac')}</span>`,
+      active().length > 0 && h`<span><i class="vac pay">${t('payMark')}</i>${t('payday')}</span>`,
     ]).filter(Boolean);
     return h`${monthHead()}
     ${!S.data.shifts.length && !S.lock && h`<section class="card start"><h2>${t('wTitle')}</h2><p>${t('wBody')}</p><div class="acts">${act('job', t('wJob'), { id: active()[0].id })}${act('batch', t('wBatch'), { kind: 'main' })}${act('restore', t('restore'), { kind: 'plain' })}${act('sampleOn', t('wSample'), { kind: 'plain' })}</div></section>`}
@@ -2559,9 +2764,9 @@ const WORDS = {
       <div class="strip">
         ${seg('mode', t('viewAs'), S.list ? 'list' : 'cal', [['cal', t('cal')], ['list', t('list')]])}
         <p class="totals"><span>${t('count', { n: sum.count })}</span><span>${dur(sum.net)}</span></p>
-        <div class="acts">${canUndo() && act('undo', t('undo'), { icon: 'undo' })}${act('batch', `${t('batch')} / ${t('more')}`, { icon: 'batch' })}${act('add', t('addShift'), { icon: 'plus', kind: 'main' })}</div>
+        <div class="acts">${canUndo() && act('undo', t('undo'), { icon: 'undo' })}${act('batch', `${t('batch')} / ${t('more')}`, { icon: 'batch', tip: true })}${act('copy', t('copy'), { icon: 'copy', tip: true })}${act('shot', t('shot'), { icon: 'shot', tip: true })}${act('add', t('addShift'), { icon: 'plus', kind: 'main' })}</div>
       </div>
-      ${S.list ? listing(rows) : [calendar(watch && w, week.level), almanac()]}
+      ${S.list ? listing() : [calendar(watch && w, week.level), almanac()]}
       ${keys.length > 0 && h`<div class="legend">${keys}</div>`}
     </section>`;
   }
@@ -2569,7 +2774,7 @@ const WORDS = {
   function hero(sum) {
     const p = Core.payouts(S.model, S.now)[0], left = p && dn(p.date) - dn(S.now), motif = raw(`<svg class="motif" aria-hidden="true" focusable="false"><use href="#m-${document.documentElement.dataset.scene}"/></svg>`);
     return h`<section class="card hero">${motif}${motif}${motif}
-      <h2>${t('salary', { m: S.month[1] })}${est()}</h2><p class="big${sum.total >= 1e6 && ' wide'}">${yen(sum.total)}</p>
+      <h2>${t('salary', { m: S.month[1] })}${est()}</h2><p class="big${yen(sum.total).length > 9 && ' wide'}">${yen(sum.total)}</p>
       <p class="sub"><span>${t('salaryNote')}</span><span>${t('dayCount', { n: sum.days })}${t('dot')}${dur(sum.net)}</span></p>
       ${act('slip', t('detail'), { icon: 'slip' })}
       <div class="next">${p ? h`<p><span>${t('nextPay')}</span> <b>${mdw(p.date)}</b> <span class="in">${left ? t('inDays', { n: left }) : t('today')}</span></p><p><span class="long">${[...p.jobs.keys()].map((j, i) => [i > 0 && t('dot'), jobName(j)])} </span><b>${yen(p.total)}</b></p>` : h`<p>${t('noPay')}</p>`}</div>
@@ -2577,9 +2782,9 @@ const WORDS = {
   }
   function calendar(w, level) {
     const [a, b] = bounds(), weeks = [];
-    for (let d = add(a, -((dow(a) + 6) % 7)); d <= b; d = add(d, 7)) weeks.push(h`<tr>${[0, 1, 2, 3, 4, 5, 6].map(i => cell(add(d, i), a, b, w))}</tr>`);
+    for (let d = add(a, -lead(a)); d <= b; d = add(d, 7)) weeks.push(h`<tr>${[0, 1, 2, 3, 4, 5, 6].map(i => cell(add(d, i), a, b, w))}</tr>`);
     return h`<table class="cal ${level}"><caption class="sr">${t('year', { y: S.month[0] })}${t('month', { m: S.month[1] })}</caption>
-      <thead><tr>${[1, 2, 3, 4, 5, 6, 0].map(i => h`<th scope="col" class="${i === 6 ? 'sat' : i ? '' : 'sun'}">${t('week')[i]}</th>`)}</tr></thead><tbody>${weeks}</tbody></table>`;
+      <thead><tr>${weekDays().map(i => h`<th scope="col" class="${i === 6 ? 'sat' : i ? '' : 'sun'}"><span>${t('week')[i]}</span></th>`)}</tr></thead><tbody>${weeks}</tbody></table>`;
   }
   /* A shift that runs past midnight also shows on the day it ends, as the part after 00:00. */
   const chip = (r, late) => h`<p class="chip${late ? ' late' : Core.span(r.s)[1] > Core.DAY && ' runs'}" style="--j:${hue(r.job.color)}"><b><em>${late ? '00:00' : r.s.start}</em><span>–${r.s.end}</span></b>${S.data.jobs.length > 1 && h`<small>${jobName(r.job)}</small>`}<i>${hrs(late ? r.days[1] : r.net)}</i></p>`;
@@ -2594,14 +2799,14 @@ const WORDS = {
   const softly = name => name.split(/(?<=[・·])/).map((part, i) => { const [, a, b] = part.match(/^(.{2,}?)(の日|記念日|誕生日|休日|タイン|デー|フール|ウィン|イブ|マス|纪念日|诞生日|感谢日|情人节|头三天|休み|假期)$/) || [0, part]; return h`${i > 0 && raw('<wbr>')}${a}${b && h`<wbr>${b}`}`; });
   /* One shift has room for two lines. Two or three become one line each, and what goes beyond is only counted. On a phone they are one block, striped in the colours of the workplaces. */
   function cell(d, a, b, w) {
-    const rows = S.model.byDate.get(d) || [], late = S.model.carry.get(d) || [], { hol, custom, duty, name, tag } = called(d), jot = S.data.dayNotes[d];
+    const rows = S.model.byDate.get(d) || [], late = S.model.carry.get(d) || [], { hol, custom, duty, name, tag } = called(d), jot = S.data.dayNotes[d], pay = payOn(d).length > 0;
     const vac = student() && S.model.isVac(dn(d)), hit = w && w.min && w.from <= d && d <= w.to, chips = [...late.map(r => chip(r, true)), ...rows.map(r => chip(r))], more = chips.splice(3).length;
     const cls = [tint(d), hol && !cn() && 'hol', (d < a || d > b) && 'out', d === S.now && 'now', chips.length > 0 && 'busy', chips.length > 1 && 'tight', rows.length > 1 && 'many', rows.length > 0 && late.length > 0 && 'both', hit && 'hit', hit && d === w.from && 'first', hit && d === w.to && 'last'].filter(Boolean).join(' ');
-    const label = [full(d), d === S.now && t('today'), hol, duty && t('dutyKey'), custom, vac && t('vac'), jot && t('jotHas'), jot?.weather && t(jot.weather), ...late.map(r => spoken(r, true)), ...rows.map(r => spoken(r))].filter(Boolean).join(t('dot'));
+    const label = [full(d), d === S.now && t('today'), pay && t('payday'), hol, duty && t('dutyKey'), custom, vac && t('vac'), jot && t('jotHas'), jot?.weather && t(jot.weather), ...late.map(r => spoken(r, true)), ...rows.map(r => spoken(r))].filter(Boolean).join(t('dot'));
     const stripes = rows.map((r, i) => `${hue(r.job.color)} ${i / rows.length * 100}% calc(${(i + 1) / rows.length * 100}% - 1.5px),transparent 0 ${(i + 1) / rows.length * 100}%`);
     /* The first and the last month show a few days outside 2000-2099. Nothing can be stored for those. */
     return h`<td class="${cls}">${Core.isDate(d) && h`<button type="button" id="d-${d}" data-act="day" data-id="${d}" aria-label="${label}"></button>`}<div aria-hidden="true">
-      <p class="num"><b>${+d.slice(8)}</b>${tag}${vac && h`<i class="vac">${t('vacMark')}</i>`}${name && h`<small class="${!hol && 'custom-name'}">${softly(name)}</small>`}</p>
+      <p class="num"><b>${+d.slice(8)}</b>${tag}${vac && h`<i class="vac">${t('vacMark')}</i>`}${pay && h`<span class="paid"><i class="vac pay">${t('payMark')}</i></span>`}${name && h`<small class="${!hol && 'custom-name'}">${softly(name)}</small>`}</p>
       ${jot && h`<span class="marks">${jot.weather && icon(jot.weather)}${(jot.text || jot.mood) && icon('nib')}</span>`}${chips}${more > 0 && h`<p class="folded">${t('others', { n: more })}</p>`}
       ${rows.length > 1 && h`<p class="chip all" style="--stripes:linear-gradient(90deg,${stripes.join(',')})"><b>${rows[0].s.start}</b><i><span>×${rows.length}</span> <span>${hrs(rows.reduce((n, r) => n + r.net, 0))}</span></i></p>`}</div></td>`;
   }
@@ -2615,8 +2820,8 @@ const WORDS = {
       ${duties.length > 0 && h`<span><b>${t('dutyKey')}</b> ${all(duties.map(day))}</span>`}${customs.length > 0 && h`<span><b>${t('customs')}</b> ${all(customs.map(till))}</span>`}</p>`;
   }
   /* late: the day on which only the part after midnight is shown. */
-  const shiftText = (r, late) => h`<span class="what"><b>${late ? `${md(late, false)} 00:00–${r.s.end}` : clock(r.s)}</b><small>${jobTag(r.job)} ${late ? `${t('paren', { v: t('began', { d: md(r.s.date, false) }) })} ${clock(r.s)}` : r.s.note}</small></span>
-    <span class="much"><b>${late ? dur(r.days[1]) : yen(r.pay + r.fare)}</b><small>${late ? t('carryPart') : dur(r.net)}</small></span>`;
+  const shiftText = (r, late) => h`<span class="what"><b>${late ? `${md(late, false)} 00:00–${r.s.end}` : clock(r.s)}</b><small>${jobTag(r.job)} ${late ? `${t('paren', { v: t('began', { d: md(r.s.date, false) }) })} ${clock(r.s)}` : [...perks(r.s).map(x => h`<span>${x}</span>`), r.s.note]}</small></span>
+    <span class="much"><b>${late ? dur(r.days[1]) : yen(plus(r.pay, r.fare))}</b><small>${late ? t('carryPart') : dur(r.net)}</small></span>`;
   const shiftRow = r => h`<li><button type="button" class="row" data-act="edit" data-id="${r.s.id}">${shiftText(r)}</button></li>`;
   /* In the window of a day both buttons are in plain sight. After midnight the second one says that it takes away the whole shift. */
   const dayRow = (r, late) => {
@@ -2624,19 +2829,32 @@ const WORDS = {
     return h`<li class="shift"><p class="row">${shiftText(r, late)}</p><div class="acts">${act('edit', t('edit'), { id: r.s.id, about })}${late ? act('lateDel', t('lateDel', { d: `${md(r.s.date, false)} ${r.s.start}` }), o) : act('shiftDel', t('del'), o)}</div></li>`;
   };
   const jotRow = (d, n) => h`<li><button type="button" class="row noted" data-act="day" data-id="${d}"><span class="what">${(n.weather || n.mood) && h`<small>${[n.weather, n.mood].filter(Boolean).map(k => h`<span>${icon(k)}${t(k)}</span>`)}</small>`}${n.text && h`<span class="words">${n.text}</span>`}</span></button></li>`;
-  /* The list keeps everything of one day together: its shifts, their sum when there are several, and what was written. */
-  function listing(rows) {
-    const [a, b] = bounds(), days = new Map(), on = d => days.get(d) || days.set(d, { rows: [] }).get(d);
-    if (S.only !== 'jot') for (const r of rows) on(r.s.date).rows.push(r);
-    if (S.only !== 'shift') for (const [d, n] of Object.entries(S.data.dayNotes)) if (d >= a && d <= b) on(d).jot = n;
+  /* Above the list: which records, words to look for, and the weather or the mood of a day. */
+  function listing() {
+    const pick = (name, list) => list.map(v => h`<button type="button" class="btn ic" data-act="${name}" data-id="${v}" aria-pressed="${S[name] === v}" aria-label="${t(v)}" title="${t(v)}">${icon(v)}</button>`);
+    return h`<div class="filter">${seg('only', t('only'), S.only, ['all', 'shift', 'jot'].map(v => [v, t(`only_${v}`)]))}
+      <input type="search" id="find" value="${S.find}" placeholder="${t('find')}" aria-label="${t('find')}" maxlength="60" autocomplete="off" enterkeyhint="search">
+      <div class="skies" role="group" aria-label="${t('weather')} / ${t('mood')}">${pick('sky', Core.WEATHER)}<i></i>${pick('feel', Core.MOODS)}</div></div><div id="hits">${hits()}</div>`;
+  }
+  const plain = text => text.normalize('NFKC').toLowerCase();
+  /* The list keeps everything of one day together: its shifts, their sum when there are several, and what was written. It shows the month, or as soon as
+     something is looked for, what fits in all records, the latest day first. */
+  function hits() {
+    const [a, b] = bounds(), word = plain(S.find.trim()), seek = !!(word || S.sky || S.feel), days = new Map(), on = d => days.get(d) || days.set(d, { rows: [] }).get(d);
+    const within = d => seek || (d >= a && d <= b), has = (...texts) => texts.some(x => plain(x).includes(word));
+    if (S.only !== 'jot') for (const r of S.model.rows) if (within(r.s.date) && has(r.s.note, jobName(r.job))) on(r.s.date).rows.push(r);
+    if (S.only !== 'shift') for (const [d, n] of Object.entries(S.data.dayNotes)) if (within(d) && has(n.text)) on(d).jot = n;
+    if (S.sky || S.feel) for (const d of [...days.keys()]) { const n = S.data.dayNotes[d]; if (!n || (S.sky && n.weather !== S.sky) || (S.feel && n.mood !== S.feel)) days.delete(d); }
     const group = ([d, x]) => {
       const sum = Core.tally(x.rows), { hol, name, tag } = called(d);
       return h`<li class="group"><p class="day ${tint(d)}"><b>${+d.slice(8)}</b><small>${t('week')[dow(d)]}</small></p><div>
-        ${(name || tag || x.rows.length > 1) && h`<p class="say about">${(name || tag) && h`<span class="${hol && 'sun'}">${tag} ${name}</span>`}${x.rows.length > 1 && h`<span class="sum-of">${t('count', { n: sum.count })}${t('dot')}${dur(sum.net)}${t('dot')}<b>${yen(sum.total)}</b></span>`}</p>`}
+        ${(seek || name || tag || x.rows.length > 1) && h`<p class="say about">${seek && h`<b>${md(d, true)}</b>`}${(name || tag) && h`<span class="${hol && 'sun'}">${tag} ${name}</span>`}${!word && x.rows.length > 1 && h`<span class="sum-of">${t('count', { n: sum.count })}${t('dot')}${dur(sum.net)}${t('dot')}<b>${yen(sum.total)}</b></span>`}</p>`}
         <ul class="rows">${x.rows.map(r => shiftRow(r))}${x.jot && jotRow(d, x.jot)}</ul></div></li>`;
     };
-    return h`<div class="filter">${seg('only', t('only'), S.only, ['all', 'shift', 'jot'].map(v => [v, t(`only_${v}`)]))}</div>
-      ${days.size ? h`<ul class="rows groups">${[...days].sort(([x], [y]) => (x < y ? -1 : 1)).map(group)}</ul>${S.only !== 'jot' && rows.length > 0 && h`<p class="say foot">${t('salaryNote')}</p>`}` : h`<p class="empty">${t({ all: 'monthNone', shift: 'listNone', jot: 'jotNone' }[S.only])}</p>`}`;
+    if (!days.size) return h`<p class="empty">${t(seek ? 'foundNone' : { all: 'monthNone', shift: 'listNone', jot: 'jotNone' }[S.only])}</p>`;
+    const list = [...days].sort(([x], [y]) => (x < y ? -1 : 1));
+    return h`${seek && h`<p class="say foot">${t(list.length > 100 ? 'foundMost' : 'found', { n: list.length })}</p>`}
+      <ul class="rows groups">${(seek ? list.reverse().slice(0, 100) : list).map(group)}</ul>${list.some(([, x]) => x.rows.length) && h`<p class="say foot">${t('salaryNote')}</p>`}`;
   }
 
   /* ---------- 28 hours ---------- */
@@ -2685,18 +2903,18 @@ const WORDS = {
   function months() {
     const { basis } = S.data.settings, fare = yearState(S.year).fare, out = Array.from({ length: 12 }, () => ({ n: 0, net: 0, pay: 0, fare: 0, sum: 0, done: 0 }));
     for (const r of S.model.rows) {
-      const d = Core.keyDate(r, basis), m = out[+d.slice(5, 7) - 1], v = r.pay + (fare ? r.fare : 0);
+      const d = Core.keyDate(r, basis), m = out[+d.slice(5, 7) - 1], v = plus(r.pay, fare ? r.fare : 0);
       if (+d.slice(0, 4) !== S.year) continue;
-      m.n++; m.net += r.net; m.pay += r.pay; m.fare += r.fare; m.sum += v;
-      if (r.s.date < S.now) m.done += v;
+      m.n++; m.net += r.net; m.pay = plus(m.pay, r.pay); m.fare = plus(m.fare, r.fare); m.sum = plus(m.sum, v);
+      if (r.s.date < S.now) m.done = plus(m.done, v);
     }
     return out;
   }
   function income() {
     const y = S.year, set = S.data.settings, st = yearState(y), rules = Core.rulesFor(y), prior = S.data.priors[y] || { wage: 0, fare: 0 }, list = months(), fold = (id, title, sum, ...body) => h`<details id="${id}"><summary>${title}${sum && h`<b>${sum}</b>`}</summary>${body}</details>`;
-    const extra = prior.wage + (st.fare ? prior.fare : 0), inOut = t(st.fare ? 'withFare' : 'noFare'), all = k => list.reduce((n, m) => n + m[k], 0);
+    const extra = plus(prior.wage, st.fare ? prior.fare : 0), other = plus(prior.wage, prior.fare), inOut = t(st.fare ? 'withFare' : 'noFare'), all = k => plus(...list.map(m => m[k]));
     /* The first amount is what counts toward the chosen limit: the figures of the chart, and together with the other income the total at the top of the page. */
-    const line = (name, sum, n, net, pay, fare) => h`<tr><th scope="row">${name}</th><td><b>${yen(sum)}</b></td><td>${n}</td><td>${net}</td><td>${yen(pay)}</td><td>${yen(fare)}</td>${!st.fare && h`<td>${yen(pay + fare)}</td>`}</tr>`;
+    const line = (name, sum, n, net, pay, fare) => h`<tr><th scope="row">${name}</th><td><b>${yen(sum)}</b></td><td>${n}</td><td>${net}</td><td>${yen(pay)}</td><td>${yen(fare)}</td>${!st.fare && h`<td>${yen(plus(pay, fare))}</td>`}</tr>`;
     const legend = h`<span class="key"><i class="done"></i>${t('done')}</span><span class="key"><i class="plan"></i>${t('planned')}</span>`;
     const wall = id => {
       const x = incomeState(y, id), free = Core.WALL_IDS.includes(id), idle = id === 'custom' && set.wall !== id;
@@ -2721,8 +2939,8 @@ const WORDS = {
         <p class="say">${t(set.basis === 'pay' ? 'byPay' : 'byWork')}${t('dot')}${inOut}</p>${extra > 0 && h`<p class="say"><b>${t('chartPrior', { v: yen(extra) })}</b></p>`}
         <div id="chart"></div>
         <details id="table"><summary>${t('asTable')}</summary><div class="scroll" tabindex="0" role="group" aria-label="${t('chart')}"><table class="sheet"><thead><tr><th scope="col">${t('col_month')}</th><th scope="col"><b>${t('col_in')}</b><small>${inOut}</small></th><th scope="col">${t('col_n')}</th><th scope="col">${t('net')}</th><th scope="col">${t('wage')}</th><th scope="col">${t('fare')}</th>${!st.fare && h`<th scope="col">${t('col_sum')}<small>${t('withFare')}</small></th>`}</tr></thead>
-          <tbody>${list.map((m, i) => line(t('month', { m: i + 1 }), m.sum, m.n, hrs(m.net), m.pay, m.fare))}${prior.wage + prior.fare > 0 && line(h`${t('priorRow')}<small>${t('noMonth')}</small>`, extra, '–', '–', prior.wage, prior.fare)}</tbody>
-          <tfoot>${line(t('yearSum'), st.used, all('n'), hrs(all('net')), all('pay') + prior.wage, all('fare') + prior.fare)}</tfoot></table></div></details>
+          <tbody>${list.map((m, i) => line(t('month', { m: i + 1 }), m.sum, m.n, hrs(m.net), m.pay, m.fare))}${other > 0 && line(h`${t('priorRow')}<small>${t('noMonth')}</small>`, extra, '–', '–', prior.wage, prior.fare)}</tbody>
+          <tfoot>${line(t('yearSum'), st.used, all('n'), hrs(all('net')), plus(all('pay'), prior.wage), plus(all('fare'), prior.fare))}</tfoot></table></div></details>
       </section>
       <section class="card wide folds">
         ${fold('how', t('how'), '',
@@ -2733,7 +2951,7 @@ const WORDS = {
           h`<p class="say">${t('yenNote')}</p><p class="say">${t('disclaimer')}</p>`)}
         ${fold('payouts', t('payouts'), pays.length > 0 && yen(pays[0].total),
           pays.length ? h`<ul class="rows">${pays.map(p => h`<li class="row"><span class="what"><b>${mdw(p.date)}</b><small>${[...p.jobs.keys()].map(jobTag)}</small></span><span class="much"><b>${yen(p.total)}</b></span></li>`)}</ul>` : h`<p class="say">${t('noPay')}</p>`)}
-        ${fold('earlier', t('prior'), prior.wage + prior.fare > 0 && yen(prior.wage + prior.fare),
+        ${fold('earlier', t('prior'), other > 0 && yen(other),
           h`<p class="say">${t('priorHint', { y })}</p><div class="pair" data-id="${y}">${yenIn('priorWage', prior.wage, t('priorWage'), '', 'prior')}${yenIn('priorFare', prior.fare, t('fare'), '', 'prior')}</div>`)}
       </section>
     </div>`;
@@ -2770,49 +2988,47 @@ const WORDS = {
     const p = S.prefs, jobs = active(), ended = S.data.jobs.filter(j => j.archived), last = S.data.meta.backup, years = Object.keys(Core.RULES), off = S.sample;
     const cycle = j => t('cycleText', { c: dayName(j.closeDay), m: t(`off${j.payOffset}`), p: dayName(j.payDay) });
     const row = j => h`<li><button type="button" class="row" data-act="job" data-id="${j.id}"><span class="what"><b>${jobTag(j)}</b><small>${clock(j)}${t('dot')}${cycle(j)}</small></span><span class="much"><b>${t('perHour', { v: yen(Core.rateAt(j, S.now).rate) })}</b></span></button></li>`;
+    const one = (k, name = k) => opt(t(k), seg(name, t(k), p[k], Core.PREFS[k].map(v => [v, t(v)])));
     return h`${head(t('nav_settings'))}
     <div class="grid">
-      <section class="card wide place"><h2>${t('region')}</h2>${seg('zone', t('region'), p.region, Core.PREFS.region.map(v => [v, t(v)]))}<p class="say">${t('regionHint')}</p></section>
+      <section class="card"><h2>${t('basics')}</h2>${one('region', 'zone')}${one('weekStart')}${toggle('events', p.events === 'on', t('events'))}${!cn() && toggle('student', S.data.settings.studentMode, t('student'))}</section>
       <section class="card"><h2>${t('jobs')}</h2><ul class="rows">${jobs.map(row)}</ul>${act('job', t('jobAdd'), { icon: 'plus' })}
         ${ended.length > 0 && h`<details id="ended"><summary>${t('jobsEnded', { n: ended.length })}</summary><ul class="rows">${ended.map(row)}</ul></details>`}
       </section>
-      <section class="card"><h2>${t('book')}</h2><p class="say">${t('bookHint')}</p>
-        <p class="say"><b>${t('lastBackup')}</b> ${last ? mdw(last) : t('never')}</p>${off && h`<p class="say">${t('sampleNo')}</p>`}
-        <div class="acts tidy">${act('backup', t('backup'), { icon: 'download', off, kind: 'main' })}${act('restore', t('restore'), { icon: 'upload', off })}${act('csv', t('csv'), { icon: 'download', off })}${S.sample ? act('sampleOff', t('sampleOff')) : act('sampleOn', t('wSample'))}${act('wipe', t('wipe'), { icon: 'trash', off, kind: 'danger' })}</div><p class="say after">${t('bookJot')}</p>
+      <section class="card wide"><h2>${t('book')}</h2><p class="say">${t(off ? 'sampleNo' : 'bookHint')}</p><p class="say"><b>${t('lastBackup')}</b> ${last ? mdw(last) : t('never')}</p>
+        <div class="acts tidy">${act('backup', t('backup'), { icon: 'download', off, kind: 'main' })}${act('restore', t('restore'), { icon: 'upload', off })}${act('bookCopy', t('bookCopy'), { icon: 'copy', off })}${act('bookPaste', t('bookPaste'), { icon: 'slip', off })}${act('csv', t('csv'), { icon: 'download', off })}${S.sample ? act('sampleOff', t('sampleOff')) : act('sampleOn', t('wSample'))}${act('wipe', t('wipe'), { icon: 'trash', off, kind: 'danger' })}</div>
       </section>
       <section class="card wide"><h2>${t('look')}</h2>
         <fieldset class="scenes"><legend>${t('scene')}</legend>${Core.PREFS.scene.map(s => h`<label><input type="radio" name="scene" value="${s}" data-on="scene"${on(s === p.scene, 'checked')}>${s === 'season' ? h`<span class="thumb four" aria-hidden="true">${['sakura', 'forest', 'momiji', 'winter'].map(k => h`<i class="${k}"><svg viewBox="-12 -12 24 24"><use href="#m-${k}" x="-12" y="-12" width="24" height="24"/></svg></i>`)}</span>` : h`<span class="art thumb" data-art="${s}" aria-hidden="true"></span>`}<b>${t(`s_${s}`)}</b></label>`)}</fieldset>
-        <p class="say">${t('seasonHint')}</p>
-        <div class="pair"><div><h3>${t('theme')}</h3>${seg('theme', t('theme'), p.theme, Core.PREFS.theme.map(v => [v, t(v)]))}</div><div><h3>${t('card')}</h3>${seg('card', t('card'), p.card, Core.PREFS.card.map(v => [v, t(v)]))}</div></div>
-        <div class="stir"><h3>${t('fxMode')}</h3>${seg('fxMode', t('fxMode'), p.fxMode, Core.PREFS.fxMode.map(v => [v, t(v)]))}<p class="say">${t(calm.matches ? 'motionOs' : 'fxHint')}</p></div>
-        <div class="stir">${toggle('events', p.events === 'on', t('events'), t('eventsHint'))}</div>
+        <div class="pair looks">${one('theme')}${one('card')}${calm.matches ? opt([t('fxMode'), h`<small>${t('motionOs')}</small>`], '') : one('fxMode')}</div>
         ${act('lookReset', t('lookReset'), { icon: 'undo' })}
       </section>
       ${ownLook(p)}
-      ${!cn() && h`<section class="card"><h2>${t('track')}</h2>${toggle('student', S.data.settings.studentMode, t('student'), t('studentHint'))}</section>`}
-      <section class="card${cn() && ' wide'}"><h2>${t('about')}</h2><p class="say">余白 Yohaku ${Core.VERSION}</p><p class="say">${t('coverage', { a: Core.holidayYears[0], b: Core.holidayYears[1], c: years[0], d: years[years.length - 1] })}</p><p class="say">${t('disclaimer')}</p><p class="say">${t('offline')}</p></section>
+      <section class="card wide folds"><details id="about"><summary>${t('about')}<b>${Core.VERSION}</b></summary><div class="fine">
+        ${['offline', 'bookLong', 'bookJot', 'ownHint', 'regionHint', 'coverage', 'disclaimer'].map(k => h`<p class="say">${t(k, { a: Core.holidayYears[0], b: Core.holidayYears[1], c: years[0], d: years[years.length - 1] })}</p>`)}</div></details></section>
     </div>`;
   }
 
-  const slider = (id, value, max, hint, { step = 5, unit = '%', off = false } = {}) => h`<div class="${off && 'off'}"><h3><label for="${id}">${t(id)}</label></h3><div class="slide"><input type="range" id="${id}" min="0" max="${max}" step="${step}" value="${value}" data-unit="${unit}" aria-describedby="${id}-hint"${on(off, 'disabled')}><output for="${id}">${value}${unit}</output></div><p class="say" id="${id}-hint">${hint}</p></div>`;
+  /* One setting: its name, and beside it what can be chosen. */
+  const opt = (label, control) => h`<div class="opt"><h3>${label}</h3>${control}</div>`;
+  const slider = (id, value, max, { step = 5, unit = '%', off = false } = {}) => h`<div class="opt slide${off && ' off'}"><h3><label for="${id}">${t(id)}</label></h3><input type="range" id="${id}" min="0" max="${max}" step="${step}" value="${value}" data-unit="${unit}"${on(off, 'disabled')}><output for="${id}">${value}${unit}</output></div>`;
   const CARD_SWATCHES = ['#4ca87a', '#e07a9c', '#5484e8', '#c98f36', '#8570db', '#3c485c'];
   const INK_SWATCHES = ['#ffffff', '#f4f0e8', '#c8d1de', '#3a4350', '#161b22', '#ffe0ec'];
   const swatchRow = (kind, val, list) => h`<div class="swatches">${list.map(c => h`<button type="button" class="sw" style="--sw:${c}" data-act="tintPick" data-kind="${kind}" data-color="${c}" aria-label="${c}" aria-pressed="${val === c}"></button>`)}<input type="color" id="${kind}" data-on="tintColor" value="${val || list[0]}" aria-label="${t(kind)}">${val && h`<button type="button" class="btn" data-act="tintPick" data-kind="${kind}" data-color="">${t('tintAuto')}</button>`}</div>`;
   function ownLook(p) {
     const { wallpaper, font } = worn, named = x => h`<p class="file">${x.name} <small>${(x.blob.size / 2 ** 20).toFixed(1)}MB</small></p>`;
-    return h`<section class="card wide"><h2>${t('own')}</h2><p class="say">${t('ownHint')}</p>
+    const file = (label, hint, item, acts) => h`<div class="opt"><h3>${t(label)}<small>${t(hint)}</small></h3><div class="acts">${acts}</div>${item && named(item)}</div>`;
+    return h`<section class="card wide"><h2>${t('own')}</h2>
         <div class="pair looks">
-          <div><h3>${t('paper')}</h3>${wallpaper && named(wallpaper)}<p class="say">${t(wallpaper?.moves && calm.matches ? 'motionOs' : 'paperHint')}</p><p class="say">${t('paperSharp')}</p>
-            <div class="acts">${act('paperPick', t(wallpaper ? 'paperSwap' : 'paperPick'), { icon: 'upload' })}${wallpaper?.moves && !calm.matches && act('paperMotion', t(p.bgMotion === 'on' ? 'paperStop' : 'paperGo'))}${wallpaper && act('paperOff', t('paperOff'), { icon: 'undo' })}</div></div>
-          <div>${slider('veil', p.veil, 60, t(wallpaper ? 'veilHint' : 'veilNone'), { off: !wallpaper })}</div>
-          <div>${slider('cardAlpha', p.cardAlpha, 100, t('alphaHint'))}</div>
-          <div>${slider('blur', p.blur, 20, t('blurHint'), { step: 1, unit: 'px' })}</div>
-          <div><h3>${t('cardTint')}</h3>${swatchRow('cardTint', p.cardTint, CARD_SWATCHES)}<p class="say">${t('cardTintHint')}</p></div>
-          <div><h3>${t('inkTint')}</h3>${swatchRow('inkTint', p.inkTint, INK_SWATCHES)}<p class="say">${t('inkTintHint')}</p></div>
-          <div><h3>${t('textHalo')}</h3>${seg('textHalo', t('textHalo'), p.textHalo, [['soft', t('haloSoft')], ['off', t('haloOff')]])}<p class="say">${t('haloHint')}</p></div>
-          <div><h3>${t('font')}</h3><fieldset class="picks faces"><legend class="sr">${t('font')}</legend>${Core.PREFS.font.map(v => h`<label><input type="radio" name="font" value="${v}" data-on="font"${on(v === p.font, 'checked')}><span><em aria-hidden="true">永あ 12:30</em>${t(`f_${v}`)}</span></label>`)}</fieldset></div>
-          <div>${font && named(font)}<p class="say">${t(font ? 'fontNow' : 'fontHint')}</p>
-            <div class="acts">${act('fontPick', t(font ? 'fontSwap' : 'fontPick'), { icon: 'upload' })}${font && act('fontOff', t('fontOff'), { icon: 'undo' })}</div></div>
+          ${file('paper', wallpaper?.moves && calm.matches ? 'motionOs' : 'paperHint', wallpaper, [act('paperPick', t(wallpaper ? 'paperSwap' : 'paperPick'), { icon: 'upload' }), wallpaper?.moves && !calm.matches && act('paperMotion', t(p.bgMotion === 'on' ? 'paperStop' : 'paperGo')), wallpaper && act('paperOff', t('paperOff'), { icon: 'undo' })])}
+          ${slider('cardAlpha', p.cardAlpha, 100)}
+          ${slider('veil', p.veil, 60, { off: !wallpaper })}
+          ${slider('blur', p.blur, 20, { step: 1, unit: 'px' })}
+          ${opt(t('cardTint'), swatchRow('cardTint', p.cardTint, CARD_SWATCHES))}
+          ${opt(t('inkTint'), swatchRow('inkTint', p.inkTint, INK_SWATCHES))}
+          ${opt(t('textHalo'), seg('textHalo', t('textHalo'), p.textHalo, Core.PREFS.textHalo.map(v => [v, t(`halo_${v}`)])))}
+          ${file('fontFile', 'fontHint', font, [act('fontPick', t(font ? 'fontSwap' : 'fontPick'), { icon: 'upload' }), font && act('fontOff', t('fontOff'), { icon: 'undo' })])}
+          <div class="opt"><h3>${t('font')}</h3><fieldset class="picks faces"><legend class="sr">${t('font')}</legend>${Core.PREFS.font.map(v => h`<label><input type="radio" name="font" value="${v}" data-on="font"${on(v === p.font, 'checked')}><span><em aria-hidden="true">永あ 12:30</em>${t(`f_${v}`)}</span></label>`)}</fieldset></div>
         </div>
       </section>`;
   }
@@ -2863,7 +3079,7 @@ const WORDS = {
   /* What is selected in a text field, and the same again after the field was redrawn or a dialog was in front of it: typing goes on where it was.
      If the field holds another amount by then, all of it is selected, so that typing replaces it instead of adding digits to it. */
   const marks = el => el.selectionStart != null && [el.value, el.selectionStart, el.selectionEnd, el.selectionDirection];
-  const digits = text => +text.normalize('NFKC').replace(/\D/g, '');
+  const digits = text => +text.normalize('NFKC').replace(/[^\d.-]/g, '');
   function mark(el, marked) {
     if (!marked || el.selectionStart == null) return;
     const [text, from, to, way] = marked, at = n => (n === text.length ? el.value.length : n);
@@ -2991,30 +3207,31 @@ const WORDS = {
   const field = (label, input, hint) => h`<label class="fld"><span>${label}</span>${input}${hint && h`<small>${hint}</small>`}</label>`;
   const dateIn = (name, value, label, min = Core.BASE) => field(label, h`<input type="date" name="${name}" value="${value}" min="${min}" max="2099-12-31">`);
   const timeIn = (name, value, label) => field(label, h`<input type="time" name="${name}" value="${value}">`);
-  const yenIn = (name, value, label, hint, listen) => field(label, h`<span class="yen"><input name="${name}" inputmode="numeric" autocomplete="off" value="${value == null ? '' : value || (listen ? '' : 0)}"${on(listen, `data-on="${listen}" id="${name}"`)}></span>`, hint);
+  const yenIn = (name, value, label, hint, listen) => field(label, h`<span class="yen"><input name="${name}" inputmode="${cn() ? 'decimal' : 'numeric'}" autocomplete="off" value="${value == null ? '' : value || (listen ? '' : 0)}"${on(listen, `data-on="${listen}" id="${name}"`)}></span>`, hint);
   const tick = (name, value, label, hint) => h`<label class="tick"><input type="checkbox" name="${name}"${on(value, 'checked')}><span>${label}${hint && h`<small>${hint}</small>`}</span></label>`;
   const jobPick = (jobs, id) => (jobs.length > 1 ? field(t('job'), h`<select name="job">${jobs.map(j => h`<option value="${j.id}"${on(j.id === id, 'selected')}>${jobName(j)}</option>`)}</select>`) : h`<input type="hidden" name="job" value="${id}">`);
-  const weekPick = days => h`<fieldset class="week"><legend>${t('weekdays')}</legend>${[1, 2, 3, 4, 5, 6, 0].map(i => h`<label><input type="checkbox" name="wd" value="${i}"${on(days.includes(i), 'checked')}><span>${t('week')[i]}</span></label>`)}</fieldset>`;
+  const weekPick = days => h`<fieldset class="week"><legend>${t('weekdays')}</legend>${weekDays().map(i => h`<label><input type="checkbox" name="wd" value="${i}"${on(days.includes(i), 'checked')}><span>${t('week')[i]}</span></label>`)}</fieldset>`;
   const breakRow = b => h`<div class="brk"><input type="time" name="bs" value="${b.start}" aria-label="${t('brkFrom')}"><span>–</span><input type="time" name="be" value="${b.end}" aria-label="${t('brkTo')}">${iconAct('brkDel', t('brkDel'), 'close')}</div>`;
   const breakBox = list => h`<fieldset class="brks" name="brk"><legend>${t('brk')}</legend><div>${list.map(breakRow)}</div>${act('brkAdd', t('brkAdd'), { icon: 'plus' })}</fieldset>`;
   const dayName = n => (n > 30 ? t('eom') : t('dayN', { n }));
   const facts = list => h`<dl class="facts">${list.filter(Boolean).map(([k, v]) => h`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`;
   const warn = text => h`<p class="warn">${icon('over')}${text}</p>`;
 
-  function money(el, max = 1e5, need = false) {
-    const s = el.value.normalize('NFKC').replace(/[,¥円\s]/g, '');
-    if (!/^\d*$/.test(s) || +s > max || (need && !s)) throw new Bad(t('eNum', { n: max.toLocaleString('en-US') }), el);
-    return +s;
+  /* People type the unit as well: 22.5元, ¥1,200, 1200円. Yuan have up to two decimals and yen none, unless the amount comes from China mode and nobody has touched it. */
+  function money(el, max = 1e5, need = false, signed = false) {
+    const s = el.value.normalize('NFKC').replace(/[−–]/g, '-').replace(/[,¥円元\s]/g, ''), whole = !cn() && el.value !== el.defaultValue;
+    if (!(whole ? /^[+-]?\d*$/ : /^[+-]?\d*(\.\d{0,2})?$/).test(s) || !(Math.abs(s) <= max) || (!signed && /^[+-]/.test(s)) || (need && !s)) throw new Bad(t(signed ? 'eSign' : 'eNum', { n: max.toLocaleString('en-US') }), el);
+    return +s || 0;
   }
-  const netOf = s => Core.calc({ date: S.now, ...s }, S.data.jobs[0]).net;
+  const { netOf } = Core;
   /* Start, end and the breaks that really fall inside them. */
-  function readTimes(form) {
-    const { start, end } = form.elements, out = { start: start.value, end: end.value, breaks: [] };
+  const readTimes = form => readSpan(form.elements.start, form.elements.end, [...form.querySelectorAll('.brk')].map(row => row.querySelectorAll('input')));
+  function readSpan(start, end, pairs) {
+    const out = { start: start.value, end: end.value, breaks: [] };
     for (const el of [start, end]) if (!Core.isTime(el.value)) throw new Bad(t('eTime'), el);
     if (start.value === end.value) throw new Bad(t('eSame'), end);
     const all = netOf(out);
-    for (const row of form.querySelectorAll('.brk')) {
-      const [a, b] = row.querySelectorAll('input');
+    for (const [a, b] of pairs) {
       if (!a.value && !b.value) continue;
       for (const el of [a, b]) if (!Core.isTime(el.value)) throw new Bad(t('eBrk'), el);
       if (a.value === b.value) throw new Bad(t('eSame'), b);
@@ -3041,8 +3258,15 @@ const WORDS = {
     const f = form.elements, free = g => !S.sheet.touched.has(g);
     if (free('time')) { f.start.value = p.start; f.end.value = p.end; }
     if (free('brk')) $('.brks div', form).innerHTML = str(p.breaks.map(breakRow));
-    if (free('fare')) f.fare.value = p.fare;
+    if (free('fare')) f.fare.value = f.fare.defaultValue = p.fare;
     if (f.wd && free('week')) f.wd.forEach(el => { el.checked = p.weekdays.includes(+el.value); });
+  }
+  /* The usual hours of the chosen workplace, one tap each. They are drawn again for another workplace, and always show which of them is in the form. */
+  const slotBar = () => h`<div class="slots" role="group" aria-label="${t('slots')}"></div>`;
+  function drawSlots(form, el) {
+    const f = form.elements, box = $('.slots', form), list = jobOf(f.job.value)?.slots || [];
+    if (!el || el === f.job) box.innerHTML = str(list.map((x, i) => h`<button type="button" class="slot" data-act="slot" data-id="${i}">${x.name && h`<b>${x.name}</b> `}${x.start}–${x.end}</button>`));
+    [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', list[i]?.start === f.start.value && list[i]?.end === f.end.value));
   }
   const GROUP = { start: 'time', end: 'time', bs: 'brk', be: 'brk', brk: 'brk', fare: 'fare', wd: 'week' };
   /* The tightest 7 days, and before it a vacation day that is over its own 8 hours: two different limits, so two lines. */
@@ -3053,6 +3277,22 @@ const WORDS = {
 
   /* ---------- one shift ---------- */
   const usual = (job, date) => { const slot = Core.freeSlot(S.data.shifts, date, job); return { ...job, ...slot, breaks: slot.start === job.start && slot.end === job.end ? job.breaks : [] }; };
+  const payLine = d => { const list = payOn(d); return list.length > 0 && h`<p class="say"><i class="vac pay">${t('payMark')}</i> <b>${t(d === S.now ? 'payToday' : 'payThen', { l: list.map(x => t('payEach', { j: jobName(x.job), v: yen(x.total) })).join(t('dot')) })}</b></p>`; };
+  /* What only a few shifts need stays folded to one line that says what is set: in China mode a higher rate, for all of the shift or its last hours; everywhere an amount on top or off, and a day off of one's own. */
+  const perkText = s => [...perks(s), s.holiday && t('restShort')].filter(Boolean).join(t('dot')) || t('nothing');
+  const perkBox = v => h`<details class="more"${on(perks(v).length || v.holiday, 'open')}><summary>${t('perks')}：<b>${perkText(v)}</b></summary><div>
+    ${cn() && h`<div><div class="opt"><span>${t('times')} <small>${t('timesHint')}</small></span>${seg('times', t('times'), v.times, Core.TIMES.map(n => [n, n === 100 ? t('times100') : t('timesN', { n: n / 100 })]), false)}</div>
+      <div class="part">${tick('part', v.timesMin != null, t('partOf'), t('partHint'))}<p class="hm">${[['th', 'uH', Math.floor((v.timesMin || 120) / 60)], ['tm', 'uM', (v.timesMin || 120) % 60]].map(([k, unit, n]) => h`<input name="${k}" inputmode="numeric" maxlength="3" value="${n}" aria-label="${t(unit)}"><span>${t(unit)}</span>`)}</p></div></div>`}
+    <div class="signed">${yenIn('extra', v.extra, t('extra'), t('extraHint'))}<button type="button" class="btn ic" data-act="sign" aria-label="${t('sign')}" title="${t('sign')}">±</button></div>
+    ${tick('holiday', v.holiday, t('allRest'), t('allRestHint'))}</div></details>`;
+  /* In Japan mode the higher rate is out of sight, so it is kept as it was. */
+  function readPerks(form, old, net) {
+    const f = form.elements, extra = money(f.extra, 1e5, false, true), count = el => { const s = el.value.normalize('NFKC').trim(); return /^\d*$/.test(s) ? +s : NaN; };
+    if (!cn()) return { times: old?.times ?? 100, timesMin: old?.timesMin == null ? null : Math.min(old.timesMin, net), extra };
+    const times = +f.times.value, timesMin = times > 100 && f.part.checked ? count(f.th) * 60 + count(f.tm) : null;
+    if (timesMin != null && !(timesMin >= 1 && timesMin <= net)) throw new Bad(t('ePart', { h: dur(net) }), f.th);
+    return { times, timesMin, extra };
+  }
   /* A holiday is paid as one, a custom never is: both are said where a day is opened. */
   const dayMarks = d => { const { hol, custom, duty, tag } = called(d); return (hol || custom || duty) && h`<ul class="say named">${hol && h`<li>${tag && [tag, ' ']}<b class="sun">${hol}</b> ${t('holPays')}</li>`}${duty && h`<li>${tag} <b>${t('dutyKey')}</b> ${t('dutyPays')}</li>`}${custom && h`<li><b>${custom}</b>${!(hol && cn()) && h` ${t('customPays')}`}</li>`}</ul>`; };
   /* The form of a shift has a second page for the note of that day. Both keep what was typed while the other one is in front. */
@@ -3060,11 +3300,11 @@ const WORDS = {
     const old = S.data.shifts.find(s => s.id === id);
     if (id && !old) return lost();
     const jobs = S.data.jobs.filter(j => !j.archived || j.id === old?.jobId);
-    const job = old ? jobOf(old.jobId) : jobs.find(j => j.weekdays.includes(dow(date))) || jobs[0], v = old || { date, holiday: false, note: '', ...usual(job, date) };
+    const job = old ? jobOf(old.jobId) : jobs.find(j => j.weekdays.includes(dow(date))) || jobs[0], v = old || { ...Core.newShift(), date, ...usual(job, date) };
     const read = form => {
       const f = form.elements, mine = readJobId(form);
       if (!Core.isDate(f.date.value)) throw new Bad(t('eDate'), f.date);
-      const s = { id: old?.id || Core.uid(), jobId: mine.id, date: f.date.value, ...readTimes(form), fare: money(f.fare), holiday: f.holiday.checked, note: f.note.value.trim() }, hit = Core.clash(S.data.shifts, s);
+      const hours = readTimes(form), s = { id: old?.id || Core.uid(), jobId: mine.id, date: f.date.value, ...hours, ...readPerks(form, old, netOf(hours)), fare: money(f.fare), holiday: f.holiday.checked, note: f.note.value.trim() }, hit = Core.clash(S.data.shifts, s);
       if (hit) throw new Bad(t('eClash', { d: mdw(hit.date), a: clock(hit), j: jobName(jobOf(hit.jobId)) }), f.start);
       return s;
     };
@@ -3073,20 +3313,22 @@ const WORDS = {
       title: t(old ? 'editShift' : 'newShift'), foot: old && act('shiftDel', t('del'), { id, icon: 'trash', kind: 'danger of-shift' }), pane,
       base: () => [S.data.shifts.find(s => s.id === id), missing(jobs)], again: () => shiftSheet({ id, date, pane: S.sheet.pane }),
       body: h`${seg('pane', t('viewAs'), pane, [['shift', t('nav_home')], ['jot', t('jotTab')]])}
-        <div class="pane of-shift">${jobPick(jobs, job.id)}<div class="trio">${dateIn('date', v.date, t('date'))}${timeIn('start', v.start, t('start'))}${timeIn('end', v.end, t('end'))}</div>
+        <div class="pane of-shift">${jobPick(jobs, job.id)}${slotBar()}<div class="trio">${dateIn('date', v.date, t('date'))}${timeIn('start', v.start, t('start'))}${timeIn('end', v.end, t('end'))}</div>
         ${breakBox(v.breaks)}<div class="live"></div>
-        ${tick('holiday', v.holiday, t('allRest'), t('allRestHint'))}
+        ${perkBox(v)}
         <div class="pair">${yenIn('fare', v.fare, t('fare'))}${field(t('note'), h`<input name="note" maxlength="80" value="${v.note}">`)}</div></div>
         <section class="pane jot"></section>`,
       live(form, el) {
         const f = form.elements, at = f.date.value;
         if (!old && (el === f.job || el === f.date) && Core.isDate(at) && jobOf(f.job.value)) refill(form, usual(jobOf(f.job.value), at));
         if (el === f.date && Core.isDate(at) && !written()) { S.jot = null; openJot(at); drawJot(); }  // a blank page goes with the date, a written one stays with its day
+        drawSlots(form, el);
         $('.live', form).innerHTML = str([Core.isDate(at) && dayMarks(at), attempt(() => {
           const s = read(form), model = Core.derive({ ...S.data, shifts: put(S.data.shifts, s) }), r = model.rows.find(x => x.s === s);
+          $('.more summary b', form).textContent = perkText(s);
           return [
             facts([[t('net'), dur(r.net)], [t('payday'), mdw(r.payDate)]]), partList(Core.tally([r])),
-            student() && limits(Core.scan(model, s.date, r.days[1] ? add(s.date, 1) : s.date), t('around')), lostBreak(form, s) && h`<p class="warn">${t('brkOut')}</p>`,
+            student() && limits(Core.scan(model, s.date, r.days[1] ? add(s.date, 1) : s.date), t('around')), lostBreak(form, s) && h`<p class="warn">${t('brkOut')}</p>`, s.extra < r.parts.extra && warn(t('extraFloor')),
           ];
         })]);
       },
@@ -3099,13 +3341,14 @@ const WORDS = {
       },
     });
   }
-  /* A day with records: its sum, every shift, and below them the note, open for writing. */
+  const recorded = d => S.model.byDate.has(d) || S.model.carry.has(d) || noteAt(d) || payOn(d).some(x => x.total);
+  /* A day with records, or with a wage to come: its sum, every shift, and below them the note, open for writing. */
   function daySheet(date) {
     const rows = () => S.model.byDate.get(date) || [], late = () => S.model.carry.get(date) || [], adding = () => t(rows().length ? 'addMore' : 'addShift');
     const bar = () => { let n = -1; for (let u = S.undo; u?.open; u = u.prev) n++; return n >= 0 && canUndo() && h`<span>${S.undo.msg}${n > 0 && h`<small>${t('undoLeft', { n })}</small>`}</span>${act('undo', t('undo'), { icon: 'undo' })}`; };
     const top = () => {
       const own = rows(), before = late(), sum = Core.tally(own), { room } = Core.capacity(S.model, date);
-      return h`${dayMarks(date)}${own.length > 0 && h`<div class="live">${facts([[t('dayNet'), dur(sum.net)], [h`${t('dayPay')} <small>${t('salaryNote')}</small>`, yen(sum.total)]])}</div>`}
+      return h`${payLine(date)}${dayMarks(date)}${own.length > 0 && h`<div class="live">${facts([[t('dayNet'), dur(sum.net)], [h`${t('dayPay')} <small>${t('salaryNote')}</small>`, yen(sum.total)]])}</div>`}
         ${own.length + before.length > 0 && h`<ul class="rows">${before.map(r => dayRow(r, date))}${own.map(r => dayRow(r))}</ul>`}${own.length > 1 && act('dayClear', t('dayClear', { n: own.length }), { id: date, icon: 'trash', kind: 'danger' })}${before.length > 0 && h`<p class="say">${t('dayLate')}</p>`}
         ${student() && h`<p class="say">${room ? t('dayRoom', { h: dur(room) }) : t('probeFull')}</p>`}`;
     };
@@ -3115,7 +3358,7 @@ const WORDS = {
       body: h`<div class="pane today">${top()}</div><section class="pane jot"></section>`,
       again() {                                          // only the upper half is drawn again: someone may be typing in the lower one
         const back = bar(), box = $('#sheet .today'), line = $('#sheet .undone'), had = [box, line].some(el => el.contains(document.activeElement));
-        if (!rows().length && !late().length && !noteAt(date) && !written() && !back) return shut();
+        if (!recorded(date) && !written() && !back) return shut();
         box.innerHTML = str(top());
         line.innerHTML = str(back);
         $('#sheet [data-act="addOn"] span').textContent = adding();
@@ -3194,13 +3437,117 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
     });
   }
 
-  /* ---------- many shifts at once ---------- */
+  /* ---------- the month as a picture: drawn here on a canvas, in the colours of the page. Notes are never on it, the pay only when asked for ---------- */
+  function shotSheet() {
+    openSheet({
+      title: t('shot'), again: shotSheet, foot: h`<span class="gap"></span>${act('shotSave', t('shotSave'), { icon: 'download', kind: 'main' })}`,
+      body: h`<canvas class="shot" role="img" aria-label="${t('copyTitle', { y: S.month[0], m: S.month[1] })}"></canvas>${tick('pay', false, t('shotPay'))}`,
+      live: form => drawShot($('.shot', form), form.elements.pay.checked),
+    });
+  }
+  function drawShot(canvas, withPay) {
+    const [a, b] = bounds(), [y, m] = S.month, rows = monthRows(), sum = Core.tally(rows), last = +b.slice(8), weeks = Math.ceil((lead(a) + last) / 7), perDay = d => rows.filter(r => r.s.date === d);
+    const W = 1080, M = 30, wide = (W - 2 * M) / 7, head = 150, top = head + 44, each = 50, { scene } = document.documentElement.dataset;
+    const tall = Array.from({ length: weeks }, (_, w) => Math.max(96, 44 + each * Math.max(...Array.from({ length: 7 }, (_, i) => perDay(add(a, w * 7 + i - lead(a))).length)))), under = top + tall.reduce((n, x) => n + x, 0), H = under + 62;
+    const css = getComputedStyle(canvas), color = v => { canvas.style.color = v; return css.color; }, g = canvas.getContext('2d', { willReadFrequently: true });
+    Object.assign(canvas, { width: W * 2, height: H * 2 });
+    g.scale(2, 2);
+    const [ground, card, well, ink, ink2, h1, h2, sat, sun, sunBg, ok, okBg, check, checkBg, accent, onaccent] = ['ground', 'card', 'inset', 'ink', 'ink2', 'h1', 'h2', 'sat', 'sun', 'sun-bg', 'ok', 'ok-bg', 'check', 'check-bg', 'accent', 'onaccent'].map(k => color(`var(--${k})`));
+    const box = (x, y, w, h, r, fill) => { g.fillStyle = fill; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+    /* Text that is too long for its place ends with "…". Returns the width it took. */
+    const text = (s, x, y, size, fill, { bold = false, align = 'left', max = 1e4 } = {}) => {
+      Object.assign(g, { font: `${bold ? 700 : 400} ${size}px ${css.fontFamily}`, fillStyle: fill, textAlign: align });
+      let cut = s;
+      while (cut && g.measureText(cut === s ? s : `${cut}…`).width > max) cut = [...cut].slice(0, -1).join('');
+      if (!cut) return 0;
+      cut = cut === s ? s : `${cut}…`;
+      g.fillText(cut, x, y);
+      return g.measureText(cut).width;
+    };
+    const label = (s, x, y, fill, back) => { box(x, y - 15, 20, 20, 6, back); text(s, x + 10, y, 13, fill, { bold: true, align: 'center' }); };
+
+    box(0, 0, W, H, 0, ground);
+    const deep = g.createLinearGradient(0, 0, W, head), on = S.prefs.cardTint ? color('var(--own-onaccent)') : '#fff';
+    deep.addColorStop(0, h1); deep.addColorStop(1, h2);
+    box(M, 24, W - 2 * M, under + 14 - 24, 22, card);
+    g.save();
+    g.beginPath(); g.roundRect(M, 24, W - 2 * M, head - 24, [22, 22, 0, 0]); g.clip();
+    box(M, 24, W - 2 * M, head - 24, 0, deep);
+    const leaf = new Path2D($(`#m-${scene} path`).getAttribute('d'));
+    for (const [x, y, k, turn] of [[560, 60, 5, .3], [690, 140, 3, -.5], [470, 130, 2.2, .8]]) {
+      g.save(); g.translate(x, y); g.rotate(turn); g.scale(k, k); g.globalAlpha = .13;
+      Object.assign(g, { fillStyle: on, strokeStyle: on, lineWidth: 1.3 }); if (scene === 'winter') g.stroke(leaf); else g.fill(leaf);
+      g.restore();
+    }
+    g.restore();
+    const year = text(t('year', { y }), M + 26, 110, 24, on, { bold: true });
+    text(t('month', { m }), M + 38 + year, 112, 52, on, { bold: true });
+    text([t('dayCount', { n: sum.days }), dur(sum.net)].join(' · '), W - M - 26, withPay ? 78 : 104, 26, on, { bold: true, align: 'right' });
+    if (withPay) text(`${t('salary', { m })} ${yen(sum.total)}`, W - M - 26, 116, 24, on, { bold: true, align: 'right' });
+
+    box(M, head, W - 2 * M, top - head, 0, well);
+    weekDays().forEach((i, k) => text(t('week')[i], M + wide * (k + .5), head + 29, 17, i === 0 ? sun : i === 6 ? sat : ink2, { bold: true, align: 'center' }));
+    const rule = (x, y, w, h) => { g.globalAlpha = .13; box(x, y, w, h, 0, ink); g.globalAlpha = 1; };
+    let at = top;
+    tall.forEach((high, w) => {
+      rule(M, at, W - 2 * M, 1);
+      for (let i = 0; i < 7; i++) {
+        const d = add(a, w * 7 + i - lead(a)), x = M + wide * i;
+        if (i) rule(x, at, 1, high);
+        if (d < a || d > b) { g.globalAlpha = .6; box(x + 1, at + 1, wide - 1, high - 1, w === weeks - 1 ? [0, 0, i === 6 ? 20 : 0, i ? 0 : 20] : 0, well); g.globalAlpha = 1; continue; }
+        const { hol, duty, name } = called(d), day = tint(d), paid = payOn(d).length > 0, right = x + wide - 8 - (paid ? 24 : 0);
+        let next = x + 9 + text(String(+d.slice(8)), x + 9, at + 27, 21, day === 'sun' ? sun : day === 'sat' ? sat : ink, { bold: true }) + 6;
+        if (cn() && (hol || duty)) { label(t(duty ? 'dutyMark' : 'offMark'), next, at + 25, duty ? check : sun, duty ? checkBg : sunBg); next += 25; }
+        if (paid) label(t('payMark'), x + wide - 28, at + 25, ok, okBg);
+        if (name) text(name, next, at + 25, 12.5, hol ? sun : ink2, { max: right - next });
+        perDay(d).forEach((r, n) => {
+          const own = color(hue(r.job.color)), y = at + 38 + n * each;
+          g.globalAlpha = .16; box(x + 7, y, wide - 13, each - 6, 6, own); g.globalAlpha = 1;
+          box(x + 7, y, 5, each - 6, [6, 0, 0, 6], own);
+          text(`${r.s.start}–${r.s.end}`, x + 18, y + 19, 17, ink, { bold: true, max: wide - 28 });
+          const hours = hrs(r.net);
+          text(hours, x + wide - 11, y + 37, 13, ink2, { align: 'right' });
+          text(jobName(r.job), x + 18, y + 37, 13, ink2, { max: wide - 38 - g.measureText(hours).width });
+        });
+      }
+      at += high;
+    });
+    if (active().length) { label(t('payMark'), M + 6, H - 17, ok, okBg); text(t('payday'), M + 33, H - 17, 14, ink2); }
+    box(W - M - 128, H - 35, 128, 26, 13, accent);
+    text('余白 Yohaku', W - M - 64, H - 17, 14, onaccent, { bold: true, align: 'center' });
+    canvas.style.color = '';
+  }
+
+  /* ---------- a backup that was copied as text ---------- */
+  function pasteSheet() {
+    openSheet({
+      title: t('bookPaste'), ok: t('pasteDo'), again: pasteSheet,
+      body: h`<label class="fld"><span>${t('pasteHint')}</span><textarea name="words" rows="8" spellcheck="false" autocapitalize="off"></textarea></label>`,
+      save(form) {
+        const { words } = form.elements;
+        let book;
+        try { book = readBackup(words.value); } catch (e) { throw new Bad(e.message, words); }
+        shut();
+        replaceWith(book);
+      },
+    });
+  }
+
+  /* ---------- many shifts at once: on the same days of every week, or on days picked in the month ---------- */
+  const dateGrid = () => {
+    const [a, b] = bounds();
+    return h`<fieldset class="week dates by-date"><legend>${t('year', { y: S.month[0] })}${t('month', { m: S.month[1] })}</legend>${weekDays().map((i, k) => h`<b class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}" aria-hidden="true">${t('week')[i]}</b>`)}${Array.from({ length: lead(a) }, () => h`<i></i>`)}${
+      Array.from({ length: +b.slice(8) }, (_, i) => add(a, i)).map(d => h`<label><input type="checkbox" name="pd" value="${d}" aria-label="${full(d)}"><span class="${[tint(d), S.model.byDate.has(d) && 'has'].filter(Boolean).join(' ')}">${+d.slice(8)}</span></label>`)}</fieldset>`;
+  };
   function batchSheet() {
     const jobs = active(), job = jobs[0], [from, to] = bounds();
+    const picking = form => form.elements.by.value === 'dates';
     const read = form => {
-      const mine = readJobId(form), weekdays = [...form.elements.wd].filter(el => el.checked).map(el => +el.value), dates = readDates(form);
-      if (!weekdays.length) throw new Bad(t('eWeek'), form.elements.wd[0]);
-      return Core.planBatch(S.data.shifts, { jobId: mine.id, ...dates, weekdays, ...readTimes(form), fare: money(form.elements.fare), skipHolidays: form.elements.skip.checked });
+      const f = form.elements, mine = readJobId(form), chosen = list => [...list].filter(el => el.checked).map(el => el.value);
+      const when = picking(form) ? { dates: chosen(f.pd) } : { weekdays: chosen(f.wd).map(Number), ...readDates(form), skipHolidays: f.skip.checked };
+      if (when.dates?.length === 0) throw new Bad(t('ePick'), f.pd[0]);
+      if (when.weekdays?.length === 0) throw new Bad(t('eWeek'), f.wd[0]);
+      return Core.planBatch(S.data.shifts, { jobId: mine.id, ...when, ...readTimes(form), fare: money(f.fare) });
     };
     const preview = form => {
       let n = 0;
@@ -3217,16 +3564,17 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
     let resting;
     openSheet({
       title: t('batch'), ok: h`<span class="count">${t('batchDo', { n: 0 })}</span>`, base: () => missing(jobs), again: batchSheet,
-      body: h`${jobPick(jobs, job.id)}<div class="pair">${dateIn('from', from, t('from'))}${dateIn('to', to, t('to'))}</div>${weekPick(job.weekdays)}
-        <div class="pair">${timeIn('start', job.start, t('start'))}${timeIn('end', job.end, t('end'))}</div>${breakBox(job.breaks)}${yenIn('fare', job.fare, t('fareEach'))}${tick('skip', false, t('skipHol'))}<div class="live"></div>${S.model.rows.some(r => r.s.date >= from && r.s.date <= to) && h`<h3>${t('more')}</h3>${act('clear', t('clear'), { icon: 'trash', kind: 'danger' })}`}`,
+      body: h`${seg('by', t('by'), 'week', [['week', t('byWeek')], ['dates', t('byDates')]], false)}${jobPick(jobs, job.id)}<div class="pane by-week"><div class="pair">${dateIn('from', from, t('from'))}${dateIn('to', to, t('to'))}</div>${weekPick(job.weekdays)}</div>${dateGrid()}
+        ${slotBar()}<div class="pair">${timeIn('start', job.start, t('start'))}${timeIn('end', job.end, t('end'))}</div>${breakBox(job.breaks)}${yenIn('fare', job.fare, t('fareEach'))}<div class="by-week">${tick('skip', false, t('skipHol'))}</div><div class="live"></div>${S.model.rows.some(r => r.s.date >= from && r.s.date <= to) && h`<h3>${t('more')}</h3>${act('clear', t('clear'), { icon: 'trash', kind: 'danger' })}`}`,
       live(form, el) {
         if (el === form.elements.job && jobOf(el.value)) refill(form, jobOf(el.value));
+        drawSlots(form, el);
         clearTimeout(resting);
         if (el) resting = setTimeout(preview, 130, form); else preview(form);  // once the typing rests, not on every key
       },
       save(form) {
         const plan = read(form);
-        if (!plan.add.length) throw new Bad(t('eNone'), form.elements.from);
+        if (!plan.add.length) throw new Bad(t('eNone'), picking(form) ? form.elements.pd[0] : form.elements.from);
         commit(d => ({ shifts: [...d.shifts, ...plan.add] }), t('batchDone', { n: plan.add.length }));
       },
     });
@@ -3234,6 +3582,8 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
 
   /* ---------- a job ---------- */
   const rateRow = (r, i) => h`<div class="rate">${i === 0 ? h`<p>${t('rateFirst')}</p>` : dateIn('rf', r.from, t('rateFrom'), add(Core.BASE, 1))}${yenIn('rr', r.rate, t('rate'))}${yenIn('rb', r.bonus, t('bonus'))}${i !== 0 && iconAct('rateDel', t('rateDel'), 'close')}</div>`;
+  const slotRow = x => h`<div class="tpl">${field(t('jobName'), h`<input name="sn" maxlength="12" value="${x.name}">`)}${timeIn('ss', x.start, t('start'))}${timeIn('se', x.end, t('end'))}${timeIn('sp', x.breaks[0]?.start || '', t('brkFrom'))}${timeIn('sq', x.breaks[0]?.end || '', t('brkTo'))}${iconAct('slotDel', t('slotDel'), 'close')}</div>`;
+  const countSlots = form => { const n = $('.tpls', form).children.length; $('.tally-of', form).textContent = t('slotsFold', { n }); $('[data-act="slotAdd"]', form).disabled = n >= Core.SLOT_MAX; };
   function jobSheet(id) {
     const old = jobOf(id);
     if (id && !old) return lost();
@@ -3249,6 +3599,7 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
         <fieldset class="colors"><legend>${t('color')}</legend>${t('colors').split(',').map((c, i) => h`<label title="${c}"><input type="radio" name="color" value="${i}" aria-label="${c}"${on(i === job.color, 'checked')}><span style="--j:${hue(i)}"></span></label>`)}</fieldset>
         <div class="tint">${field(t('tint'), h`<input type="color" name="tint" value="${typeof job.color === 'string' ? job.color : getComputedStyle(document.documentElement).getPropertyValue(`--job${job.color}`)}">`)}<div class="demo" aria-hidden="true"></div></div>
         <h3>${t('usual')}</h3><div class="pair">${timeIn('start', job.start, t('start'))}${timeIn('end', job.end, t('end'))}</div>${breakBox(job.breaks)}${weekPick(job.weekdays)}
+        <details><summary class="tally-of"></summary><div class="tpls">${job.slots.map(slotRow)}</div>${act('slotAdd', t('slotAdd'), { icon: 'plus' })}</details>
         <h3>${t('rate')}</h3><div class="rates">${job.rates.map(rateRow)}</div><p class="say">${t('rateHint')}</p>${act('rateAdd', t('rateAdd'), { icon: 'plus' })}
         <h3>${t('cycle')}</h3><div class="trio">${pick('closeDay', job.closeDay, t('closeDay'), days)}${pick('payOffset', job.payOffset, t('payMonth'), [0, 1, 2, 3].map(n => [n, t(`off${n}`)]))}${pick('payDay', job.payDay, t('payDay'), days)}</div><div class="live"></div>
         <h3>${t('extras')}</h3>${tick('night', job.night, t('nightOn'))}${tick('overtime', job.overtime, t('overOn'))}
@@ -3257,6 +3608,7 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
       live(form, el) {
         const c = cycle(form), f = form.elements, { start, end } = Core.isTime(f.start.value) && Core.isTime(f.end.value) ? { start: f.start.value, end: f.end.value } : job;
         if (el === f.tint) f.color.forEach(x => { x.checked = false; });  // an own colour takes the place of the eight
+        countSlots(form);
         $('.demo', form).innerHTML = chip({ s: { start, end }, job: { ...job, name: f.title.value.trim(), color: tone(f) }, net: netOf({ start, end, breaks: [] }) }).s;
         $('.live', form).innerHTML = str(Core.cycleOk(c) ? h`<p>${t('cycleEx', { a: mdw(S.now), b: mdw(Core.payDate(c, S.now)) })}</p>` : warn(wrongCycle(c)));
       },
@@ -3272,6 +3624,7 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
         const next = {
           ...job, name: f.title.value.trim(), color: tone(f), rates, ...readTimes(form), weekdays: all('wd').filter(el => el.checked).map(el => +el.value), ...cycle(form),
           night: f.night.checked, overtime: f.overtime.checked, fare: money(f.fare), fareCap: f.cap.value.trim() ? money(f.cap, 1e6) : null,
+          slots: [...form.querySelectorAll('.tpl')].map(row => { const [name, start, end, ...rest] = row.querySelectorAll('input'); return { name: name.value.trim(), ...readSpan(start, end, [rest]) }; }),
         };
         commit(d => ({ jobs: put(d.jobs, next) }), t('jobSaved'));
       },
@@ -3339,7 +3692,24 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
       render();
     },
     show(el) { S.month = el.dataset.id.split('-').slice(0, 2).map(Number); S.year = S.month[0]; S.list = false; location.hash = '#home'; },
-    day: ({ dataset: { id } }) => (S.model.byDate.has(id) || S.model.carry.has(id) || noteAt(id) ? daySheet(id) : shiftSheet({ date: id })),
+    day: ({ dataset: { id } }) => (recorded(id) ? daySheet(id) : shiftSheet({ date: id })),
+    async copy() { if (!monthRows().length) return toast(t('listNone')); toast(t(await copy(monthText()) ? 'copied' : 'copyFail')); },
+    shot: shotSheet,
+    /* Not toBlob: its answer can stay away for good when the graphics process of the browser restarts */
+    shotSave() { saveFile(`yohaku-${S.month[0]}-${pad(S.month[1])}.png`, Uint8Array.from(atob($('.shot').toDataURL().split(',')[1]), c => c.charCodeAt(0)), 'image/png'); shut(); toast(t('shotDone')); },
+    sky(el) { S.sky = S.sky === el.dataset.id ? '' : el.dataset.id; render(); },
+    feel(el) { S.feel = S.feel === el.dataset.id ? '' : el.dataset.id; render(); },
+    slot(el) {
+      const { form } = el, f = form.elements, x = jobOf(f.job.value)?.slots[el.dataset.id];
+      if (!x) return;
+      f.start.value = x.start; f.end.value = x.end;
+      $('.brks div', form).innerHTML = str(x.breaks.map(breakRow));
+      S.sheet.touched.add('brk');
+      poke(f.start);
+    },
+    slotAdd(el) { const box = $('.tpls', el.form), n = box.children.length; box.insertAdjacentHTML('beforeend', slotRow({ name: t('slotNames').split(',')[n], start: '', end: '', breaks: [] }).s); $('[name="ss"]', box.lastElementChild).focus(); poke(el); },
+    slotDel(el) { const { form } = el, next = $('[data-act="slotAdd"]', form); el.closest('.tpl').remove(); poke(next); next.focus(); },
+    sign(el) { const input = el.form.elements.extra, s = input.value.trim(); input.value = /^[-−－]/.test(s) ? s.slice(1) : `-${s.replace(/^[+＋]/, '')}`; input.focus(); poke(input); },
     slip: slipSheet,
     add() { const [a, b] = bounds(); shiftSheet({ date: a <= S.now && S.now <= b ? S.now : a }); },
     addOn: el => shiftSheet({ date: el.dataset.id }),
@@ -3380,7 +3750,7 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
     vac: el => vacSheet(el.dataset.id),
     vacDel: el => without('vacations', el.dataset.id, t('vacGone')),
     resave: () => S.drafts.forEach(d => settle(d)),
-    lookReset() { setPrefs({ ...Core.look(), lang: S.prefs.lang, region: S.prefs.region }); render(); toast(t('lookDone')); },
+    lookReset() { setPrefs({ ...Core.look(), lang: S.prefs.lang, region: S.prefs.region, weekStart: S.prefs.weekStart }); render(); toast(t('lookDone')); },
     tintPick(el) { setPrefs({ [el.dataset.kind]: el.dataset.color }); render(); },
     paperPick: () => $('#wallpaper').click(),
     paperOff: () => choose('wallpaper', null),
@@ -3392,6 +3762,8 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
     snooze: () => setMeta({ snooze: add(S.now, 7) }),
     restore: () => $('#file').click(),
     csv() { csvFile(); toast(t('csvDone')); },
+    async bookCopy() { toast(t(await copy(backupText()) ? 'bookCopied' : 'copyFail')); },
+    bookPaste: pasteSheet,
     wipe() {
       const mine = S.data.meta.since;
       ask(t('wipeAsk'), [t('wipeBody'), mine && t('autoFirst')], t('wipeDo'), () => {
@@ -3437,6 +3809,7 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
     card: el => setPrefs({ card: el.value }),
     fxMode: el => setPrefs({ fxMode: el.value }),
     textHalo: el => setPrefs({ textHalo: el.value }),
+    weekStart: el => setPrefs({ weekStart: el.value }),
     tintColor: el => { setPrefs({ [el.id]: el.value }); render(); },
     font: el => setPrefs({ font: el.value }),
     slip(el) { S.slip = el.value; slipSheet(); $('[name="slip"]:checked').focus(); },
@@ -3537,6 +3910,7 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
   });
   addEventListener('input', e => {
     if (keyOf(e.target)) draft(e.target);
+    else if (e.target.id === 'find') { S.find = e.target.value; $('#hits').innerHTML = str(hits()); }  // only what was found is drawn again: the field may be in the middle of a kana or pinyin conversion
     else if (e.target.type === 'range') setPrefs({ [e.target.id]: +e.target.value });
     else if (e.target.type === 'color' && (e.target.id === 'cardTint' || e.target.id === 'inkTint')) setPrefs({ [e.target.id]: e.target.value });
   });  // a slider or colour picker shows its effect while it moves
@@ -3560,6 +3934,7 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
       if (!(err instanceof Bad)) throw err;
       $('[role="alert"]', form).textContent = err.message;
       err.el.setAttribute('aria-invalid', 'true');
+      err.el.closest('details')?.setAttribute('open', '');
       err.el.focus();
     }
   });
@@ -3606,6 +3981,8 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
   if (S.sample) book(sampleData()); else load();
   route();
   unpack();
+  /* On a web page the app can be installed and opens without a connection. Opened from a folder it needs neither. */
+  if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') navigator.serviceWorker?.register('./sw.js').catch(() => {});
 })();
 </script>
 </body>
