@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <strong>v1.5.1 · 单文件纯前端 · 本地离线可用 · 日本 / 中国双日历 · MIT License</strong>
+  <strong>v1.5.2 · 单文件纯前端 · 本地离线可用 · 日本 / 中国双日历 · MIT License</strong>
 </p>
 
 <p align="center">
