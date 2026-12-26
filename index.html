@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; font-src blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="余白 / Yohaku 1.5.0 - オフラインで使えるシフト・給料・上限の記録帳 / 离线班次、工资与上限记录本">
+<meta name="description" content="余白 / Yohaku 1.5.1 - オフラインで使えるシフト・給料・上限の記録帳 / 离线班次、工资与上限记录本">
 <title>余白</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='5' y='3' width='38' height='42' rx='5' fill='%23fff' stroke='%231d6a4b' stroke-width='4'/%3E%3Cpath d='M7 36c7-8 12-9 18-4s10 5 16 0v11H7z' fill='%231d6a4b'/%3E%3C/svg%3E">
 <style>
@@ -23,10 +23,12 @@
 [data-scene="momiji"][data-theme="light"] { --ground: #ecd6ba; --card: #fffdfa; --inset: #f9f1e6; --ink: #2a1a12; --ink2: #654b3d; --line: #ead8c4; --field: #92776a; --accent: #94400f; --onaccent: #ffffff; --soft: #fbe2cd; --h1: #611d12; --h2: #a5421a; --hs: #ffe7d4; --p1: #dd4a24; --p2: #f0962f; --pe: #8e2a12; }
 [data-scene="momiji"][data-theme="dark"] { --ground: #170d10; --card: #231714; --inset: #30211c; --ink: #f7ece4; --ink2: #d2b7a8; --line: #49332a; --field: #97796b; --accent: #ffbd8e; --onaccent: #3a1705; --soft: #4b2c1d; --h1: #551a12; --h2: #8c3a17; --hs: #ffdec8; --p1: #e0592c; --p2: #f0a63f; --pe: #7a2410; }
 
-/* ---------- base: phone first. Cards are opaque unless the person asks for less, controls always are. --pane, --well, --rail, --panel: the surfaces that can let the backdrop through ---------- */
-:root { --r: 14px; --rc: 9px; --pad: 14px; --gap: 8px; --band: 62px; --edge: var(--line); --lift: 0 1px 2px rgb(14 22 40 / .1), 0 14px 30px -20px rgb(14 22 40 / .55); --plaque: linear-gradient(165deg, var(--h1), var(--h2)); --pane: var(--card); --well: var(--inset); --rail: var(--plaque); --panel: var(--card); }
-[data-card="soft"] { --r: 24px; --rc: 14px; --edge: transparent; --lift: 0 2px 5px rgb(14 22 40 / .1), 0 22px 44px -22px rgb(14 22 40 / .6); }
-[data-theme="dark"] { --lift: 0 16px 34px -18px rgb(0 0 0 / .85); }
+/* ---------- base: phone first. Cards are opaque unless the person asks for less, controls always are. --pane, --well, --plaque, --panel: the surfaces that can let the backdrop through.
+   --alpha and --a: how opaque the cards are, as a percentage and from 0 to 1. Shadows fade with it. --on, --quiet: text on the salary card and the plaque.
+   --pale, --deep: how much of an own colour stays when it is almost white or almost black ---------- */
+:root { --r: 14px; --rc: 9px; --pad: 14px; --gap: 8px; --band: 62px; --edge: var(--line); --lift: 0 1px 2px rgb(14 22 40 / calc(.1 * var(--a))), 0 14px 30px -20px rgb(14 22 40 / calc(.55 * var(--a))); --plaque: linear-gradient(165deg, var(--h1), var(--h2)); --pane: var(--card); --well: var(--inset); --panel: var(--card); --on: #fff; --quiet: var(--hs); --pale: 70%; --deep: 100%; }
+[data-card="soft"] { --r: 24px; --rc: 14px; --edge: transparent; --lift: 0 2px 5px rgb(14 22 40 / calc(.1 * var(--a))), 0 22px 44px -22px rgb(14 22 40 / calc(.6 * var(--a))); }
+[data-theme="dark"] { --lift: 0 16px 34px -18px rgb(0 0 0 / calc(.85 * var(--a))); --pale: 100%; --deep: 70%; }
 [data-card="soft"][data-theme="dark"] { --edge: var(--inset); }
 /* Four styles made of fonts that devices already have, each in the order that suits the language. YohakuCustom only exists after a font file was chosen.
    "sans-serif-monospace" is the name Android has for its monospaced font: Latin only, so the words still come from the sans-serif behind it. */
@@ -73,7 +75,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 
 /* ---------- frame: landscape or wallpaper, particles, then everything else. lvh keeps the backdrop still while a phone hides its address bar ---------- */
 .art.live, .own, .fx { position: fixed; left: 0; top: 0; width: 100%; height: 100lvh; pointer-events: none; }
-/* the person's own picture or video, under a veil in the tone of the theme: light text needs it darker, dark text lighter */
+/* the person's own picture or video, drawn from the file as it is, without any filter. Above it a veil in the tone of the theme: light text needs it darker, dark text lighter */
 .own { overflow: hidden; }
 .own > * { display: block; width: 100%; height: 100%; object-fit: cover; }
 .own::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: var(--veil); }
@@ -82,10 +84,10 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .side { position: relative; z-index: 3; height: var(--band); pointer-events: none; }  /* lies over the language and light switches: only what it holds takes clicks */
 .side > * { pointer-events: auto; }
 .page { position: relative; z-index: 2; padding: 0 12px calc(150px + env(safe-area-inset-bottom)); }
-.brand { position: absolute; left: 12px; top: 0; display: flex; align-items: center; gap: 9px; height: 54px; padding: 0 14px; border-radius: 0 0 var(--rc) var(--rc); background: var(--rail); color: #fff; box-shadow: 0 8px 18px -8px rgb(0 0 0 / .55); }
+.brand { position: absolute; left: 12px; top: 0; display: flex; align-items: center; gap: 9px; height: 54px; padding: 0 14px; border-radius: 0 0 var(--rc) var(--rc); background: var(--plaque); color: var(--on); box-shadow: 0 8px 18px -8px rgb(0 0 0 / calc(.55 * var(--a))); }
 .logo { width: 24px; height: 24px; }
-.logo rect { fill: none; stroke: #fff; stroke-width: 4; }
-.logo path { fill: #fff; }
+.logo rect { fill: none; stroke: currentColor; stroke-width: 4; }
+.logo path { fill: currentColor; }
 .word { display: flex; gap: 4px; }
 .word svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 7.5; stroke-linecap: square; stroke-linejoin: round; }
 nav { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); }
@@ -93,7 +95,6 @@ nav a { display: grid; justify-items: center; align-content: center; gap: 2px; m
 nav a:hover { background: var(--inset); color: var(--ink); }
 nav a[aria-current] { background: var(--accent); color: var(--onaccent); }
 .tools { position: absolute; top: calc(8px - var(--band)); right: 12px; z-index: 3; display: flex; gap: 6px; align-items: center; }
-footer#foot { margin-top: var(--gap); padding: 12px 16px; border-radius: var(--r); background: var(--pane); font-size: 12.5px; line-height: 1.7; color: var(--ink2); }
 .enter { animation: enter .3s ease-out; }
 @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; min-height: 54px; margin-bottom: var(--gap); padding: 5px 5px 5px 16px; border-radius: var(--r); background: var(--pane); box-shadow: var(--lift); }
@@ -131,7 +132,7 @@ h1 small { margin-right: 6px; font-size: 15px; }
 [type="checkbox"]:not([role]), .wall input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
 [type="range"] { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 [type="range"][disabled] { cursor: not-allowed; }
-input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--field); border-radius: var(--rc); background: var(--inset); font-size: 16px; }
+input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"]), select, textarea { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--field); border-radius: var(--rc); background: var(--inset); font-size: 16px; }
 textarea { display: block; height: auto; min-height: 104px; max-height: 40dvh; padding-block: 10px; line-height: 1.7; resize: vertical; field-sizing: content; }
 [aria-invalid] { border-color: var(--over) !important; box-shadow: 0 0 0 1px var(--over); }
 ::placeholder { color: var(--ink2); opacity: 1; }
@@ -151,8 +152,8 @@ textarea { display: block; height: auto; min-height: 104px; max-height: 40dvh; p
 
 /* ---------- cards ---------- */
 .card { min-width: 0; padding: var(--pad); border: 1px solid var(--edge); border-radius: var(--r); background: var(--pane); box-shadow: var(--lift); }
-.cards, .grid, .desk, .aside, .stack { display: grid; gap: var(--gap); align-content: start; }
-.cards, .grid, .desk { margin-bottom: var(--gap); }
+.cards, .grid, .stack { display: grid; gap: var(--gap); align-content: start; }
+.cards, .grid { margin-bottom: var(--gap); }
 .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cards > .hero, .cards.two .sum { grid-column: 1 / -1; }
 .limits { display: contents; }
@@ -163,34 +164,32 @@ textarea { display: block; height: auto; min-height: 104px; max-height: 40dvh; p
 .card > .btn, .card > .acts, .say.after { margin-top: 14px; }
 .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 2px 10px; }
 .start { margin-bottom: var(--gap); border: 1.5px solid var(--accent); }
+.est { margin-left: 3px; padding: 0 7px; border: 1px solid; border-radius: 99px; color: inherit; font-size: 11px; font-weight: 400; vertical-align: 1px; opacity: .8; }
 
 /* the salary card: the one place with a full field of colour */
-.hero { position: relative; isolation: isolate; display: grid; grid-template: "name go" auto "big go" auto "sub sub" 1fr "next next" auto / minmax(0, 1fr) auto; gap: 0 12px; overflow: hidden; border: 0; background: var(--plaque); color: #fff; }
+.hero { position: relative; isolation: isolate; display: grid; grid-template: "name go" auto "big go" auto "sub sub" 1fr "next next" auto / minmax(0, 1fr) auto; gap: 0 12px; overflow: hidden; border: 0; background: var(--plaque); color: var(--on); transition: color .2s; }
 .hero > h2 { margin: 0; }
 .hero .btn { grid-area: go; align-self: center; margin: 0; border-color: transparent; background: #fff; color: var(--h1); }
 .hero .btn:hover { background: var(--hs); }
-.hero :focus-visible { outline-color: #fff; }
+.hero :focus-visible { outline-color: var(--on); }
 .big { grid-area: big; white-space: nowrap; font-size: 40px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
-.sub { grid-area: sub; display: flex; flex-wrap: wrap; gap: 0 14px; margin: 2px 0 10px; font-size: 13.5px; color: var(--hs); }
+.sub { grid-area: sub; display: flex; flex-wrap: wrap; gap: 0 14px; margin: 2px 0 10px; font-size: 13.5px; color: var(--quiet); }
 .big.wide { font-size: 31px; }
-.next { grid-area: next; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin: 0 calc(var(--pad) * -1) calc(var(--pad) * -1); padding: 8px var(--pad) 9px; background: rgb(0 0 0 / .22); font-size: 14px; }
+.next { grid-area: next; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin: 0 calc(var(--pad) * -1) calc(var(--pad) * -1); padding: 8px var(--pad) 9px; background: rgb(0 0 0 / calc(.22 * var(--a))); font-size: 14px; }
 .next p > b { font-size: 16px; }
-.next span { color: var(--hs); }
+.next span { color: var(--quiet); }
 .next .in { margin-left: 4px; font-size: 13px; }
-.motif { --pe: transparent; position: absolute; z-index: -1; width: 190px; height: 190px; right: -34px; top: -28px; color: rgb(0 0 0 / .13); fill: currentColor; transform: rotate(16deg); }
+.motif { --pe: transparent; position: absolute; z-index: -1; width: 190px; height: 190px; right: -34px; top: -28px; color: rgb(0 0 0 / calc(.13 * var(--a))); fill: currentColor; transform: rotate(16deg); }
 .motif + .motif { width: 92px; height: 92px; right: 148px; top: 52px; transform: rotate(-24deg); }
 .motif + .motif + .motif { width: 54px; height: 54px; right: 24px; top: 128px; transform: rotate(40deg); }
 
-/* the two limits share one set of rows, so figures and bars line up */
-.sum { display: grid; grid-row: span 6; grid-template: subgrid / minmax(0, 1fr) auto; gap: 0 6px; align-content: start; padding-block: 10px; }
-.cards .sum :is(.top, .mid) { display: contents; }
-.cards .sum > *, .cards .sum :is(h2, .fig) { grid-column: 1 / -1; }
-.cards .sum .badge { grid-area: 2 / 2; align-self: center; }
-.sum .top h2 { font-size: 14.5px; }
+/* the two figures beside the salary share one set of rows, so amounts and bars line up */
+.sum { display: grid; grid-row: span 5; grid-template: subgrid / minmax(0, 1fr); align-content: start; padding-block: 10px; }
+.cards .sum h2 { margin: 0; font-size: 14.5px; }
 .mid > p:first-child { font-size: 12.5px; line-height: 1.4; color: var(--ink2); }
 .fig { line-height: 1.25; }
 .fig > * { display: inline-block; white-space: nowrap; }
-.fig b { font-size: clamp(20px, 5.85vw, 24px); letter-spacing: -.01em; }
+.fig b { font-size: clamp(22px, 6.6vw, 27px); font-weight: 700; letter-spacing: -.01em; }
 .fig small { margin-right: 4px; font-size: 13px; font-weight: 600; }
 .fig b + small { margin: 0 0 0 2px; }
 .fig.over b { color: var(--over); }
@@ -211,9 +210,9 @@ i.span { display: block; height: 6px; margin: 3px 0 0 auto; border: 1.5px solid 
 .tally { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-top: 4px; font-size: 12.5px; font-weight: 600; }
 .key { display: inline-flex; align-items: center; gap: 6px; color: var(--ink2); }
 .key i { width: 20px; height: 11px; border: 1.5px solid var(--field); border-radius: 2px; }
+.cards .tally { gap: 0 12px; color: var(--ink2); }
 .tail:not(:empty) { margin-top: 3px; }
-.tail .say { font-size: 12.5px; line-height: 1.5; }
-.tail .say + .say { margin-top: 4px; }
+.tail .say { font-size: 12.5px; line-height: 1.7; }
 .empty { display: flex; align-items: flex-start; gap: 8px; color: var(--ink2); font-size: 14px; }
 .empty .i { color: var(--ok); }
 
@@ -273,37 +272,47 @@ i.span { display: block; height: 6px; margin: 3px 0 0 auto; border: 1.5px solid 
 .vac { flex: none; padding: 1px 2px; border-radius: 3px; background: var(--soft); color: var(--accent); font-size: 11px; font-style: normal; font-weight: 600; line-height: 1.2; }
 .vac.off { background: var(--sun-bg); color: var(--sun); }
 .vac.duty { background: var(--check-bg); color: var(--check); }
-.chip { display: grid; margin-top: 2px; padding: 3px 1px 3px; border-radius: 5px; background: color-mix(in srgb, var(--j, var(--accent)) 20%, var(--card)); box-shadow: inset 0 2.5px 0 var(--j, var(--accent)); color: var(--ink); font-size: 12.5px; line-height: 1.25; text-align: center; letter-spacing: 0; }
+/* the ground of a shift is a fifth of its colour on the card, whichever colour that is, so the ink stays readable on it. It fades with the cards, the bar of colour does not */
+.chip { display: grid; margin-top: 2px; padding: 3px 1px 3px; border-radius: 5px; background: color-mix(in srgb, color-mix(in srgb, var(--j, var(--accent)) 20%, var(--card)) var(--alpha), transparent); box-shadow: inset 0 2.5px 0 var(--j, var(--accent)); color: var(--ink); font-size: 12.5px; line-height: 1.25; text-align: center; letter-spacing: 0; }
 .chip i { font-style: normal; font-size: 12px; white-space: nowrap; }
 .chip small, .chip span { display: none; }
 .many .chip:not(.all, .late) { display: none; }
-.chip.all { background: var(--stripes) 0 0 / calc(100% + 1.5px) 4px no-repeat, color-mix(in srgb, var(--accent) 13%, var(--card)); box-shadow: none; }
+.chip.all { background: var(--stripes) 0 0 / calc(100% + 1.5px) 4px no-repeat, color-mix(in srgb, color-mix(in srgb, var(--accent) 13%, var(--card)) var(--alpha), transparent); box-shadow: none; }
 .chip.all i { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 3px; font-size: 11.5px; letter-spacing: -.02em; }
 .chip.all span { display: inline; }
 /* past midnight: the first half runs out of its day, the second half comes in from the edge with a broken line */
 .chip.runs { margin-right: -2px; border-radius: 5px 0 0 5px; }
-.chip.late { margin-left: -2px; padding-top: 1px; border: 1.5px dashed var(--j); border-left: 0; border-radius: 0 5px 5px 0; background: var(--card); box-shadow: none; }
+.chip.late { margin-left: -2px; padding-top: 1px; border: 1.5px dashed var(--j); border-left: 0; border-radius: 0 5px 5px 0; background: var(--pane); box-shadow: none; }
 .chip.late span { display: block; }
 .chip.late i, .both .chip.late em { display: none; }
 .hit::after { content: ""; position: absolute; inset: auto 0 4px; height: 6px; border-bottom: 2.5px solid var(--mark); }
 .hit.first::after { left: 5px; border-left: 2.5px solid var(--mark); }
 .hit.last::after { right: 5px; border-right: 2.5px solid var(--mark); }
-.almanac { display: flex; flex-wrap: wrap; gap: 1px 20px; padding: 9px 14px 0; font-size: 13px; line-height: 1.6; color: var(--ink2); }
+.almanac { display: flex; flex-wrap: wrap; gap: 1px 20px; padding: 9px 14px; font-size: 13px; line-height: 1.6; color: var(--ink2); }
 .almanac b { margin-right: 3px; }
 .almanac b:not(.sun) { color: var(--ink); }
-.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 44px; padding: 8px 14px; font-size: 13px; color: var(--ink2); }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 0 14px 10px; font-size: 13px; color: var(--ink2); }
 .legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i.span { width: 24px; margin: 0; border-width: 2.5px; }
 .legend i.late { width: 22px; height: 12px; border: 1.5px dashed var(--ink2); border-left: 0; border-radius: 0 4px 4px 0; }
 .legend :is(.near, .even, .check) i.span { border-color: var(--check-fill); }
 .legend .over i.span { border-color: var(--over-fill); }
-.legend .btn { margin-left: auto; }
 
 /* ---------- lists ---------- */
 .rows > li + li { border-top: 1px solid var(--line); }
 .row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 44px; padding: 11px 4px; border: 0; background: none; text-align: left; line-height: 1.5; }
 button.row:hover { border-radius: var(--rc); background: var(--inset); }
 .row small { display: flex; flex-wrap: wrap; gap: 0 10px; }
+/* the window of a day: a shift, and beside it what can be done with it. A long label takes the line below */
+.shift { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 12px; padding-block: 5px; }
+.shift .row { flex: 1 1 170px; width: auto; padding: 6px 0; }
+.shift .btn { padding-inline: 11px; }
+.shift .btn .i { width: 17px; height: 17px; }
+.today > .btn { justify-self: start; }
+.undone { display: flex; flex: 1 0 100%; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 14px; border-radius: var(--rc); background: var(--soft); font-size: 14px; font-weight: 600; line-height: 1.45; }
+.undone:empty { display: none; }
+.undone small { display: block; font-weight: 400; }
+.undone .btn { flex: none; }
 .filter { padding: 0 9px 9px; }
 .month .groups .rows { padding: 0; border: 0; }
 .group { display: flex; gap: 14px; padding: 4px; }
@@ -342,6 +351,7 @@ button.row:hover { border-radius: var(--rc); background: var(--inset); }
 .alert.check > .i { color: var(--check); }
 .alert div { flex: 1 1 200px; font-size: 14px; }
 details { margin-top: 12px; }
+details, #rules { scroll-margin-top: 14px; }
 summary { min-height: 44px; padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--accent); }
 .rules { display: grid; gap: 9px; font-size: 14px; }
 .rules li { padding-left: 17px; position: relative; }
@@ -354,13 +364,25 @@ summary { min-height: 44px; padding: 10px 0; font-size: 14px; font-weight: 600; 
 .grid .sum .fig b { font-size: 34px; }
 .grid .bar { height: 20px; }
 .grid .tally { font-size: 13.5px; }
-.lead .top h2 { font-size: 16px; }
-.lead .mid { margin-top: 10px; }
-.lead .say { margin-top: 8px; }
-.lead .top + .say { margin-top: 2px; }
-.room { display: grid; margin-top: 12px; }
+.lead h2 { margin: 0; }
+.lead .fig b { font-size: clamp(34px, 9vw, 42px); }
+.lead .tally { margin-top: 8px; }
+.chosen { margin-top: 12px; }
+.chosen small { display: block; }
+/* what opens on request: the other limits behind a button, the rest behind a line of its own */
+.swap { margin-top: 10px; }
+.swap .custom { max-width: 420px; }
+.swap h3 { margin: 18px 0 4px; }
+.folds { padding-block: 4px; }
+.folds details { margin: 0; }
+.folds details + details { border-top: 1px solid var(--line); }
+.folds details[open] { padding-bottom: 14px; }
+.folds summary b { float: right; color: var(--ink); }
+.folds h3 { margin: 14px 0 6px; }
+.folds summary + h3 { margin-top: 2px; }
+.folds .seg + .say, .folds .say + .say, .room + .say { margin-top: 8px; }
+.room { display: grid; }
 .room li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px 18px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
-.room li:last-child { padding-bottom: 0; }
 #chart { display: flex; }  /* the axis stays in place, 46px wide, and the rest scrolls */
 #chart > div { min-width: 0; overflow-x: auto; }
 #chart svg { display: block; flex: none; }
@@ -395,11 +417,9 @@ label.wall { grid-template-columns: auto minmax(0, 1fr) auto; }
 .lim { text-align: right; white-space: nowrap; }
 .lim .over { color: var(--over); font-weight: 600; }
 .lim :is(.near, .even) { color: var(--check); font-weight: 600; }
-.thin { --fill: var(--accent); grid-column: -3 / -1; height: 7px; margin-top: 4px; border: 1px solid var(--field); border-radius: 2px; background: linear-gradient(90deg, var(--fill) var(--p), transparent 0); }
-.thin:is(.near, .even) { --fill: var(--check-fill); }
-.thin.over { --fill: var(--over-fill); }
 .custom { display: grid; gap: 12px; padding: 14px 0 4px; border-top: 1px solid var(--line); }
 .say + .pair { margin-top: 12px; }
+summary + .custom { border-top: 0; }
 
 /* ---------- settings ---------- */
 .scenes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -422,7 +442,7 @@ label.wall { grid-template-columns: auto minmax(0, 1fr) auto; }
 .stir .say { margin-top: 6px; }
 .slide { display: flex; align-items: center; gap: 12px; }
 .slide output { min-width: 3.2em; font-weight: 600; text-align: right; }
-.looks { row-gap: 22px; }
+.looks { gap: 24px clamp(12px, 3vw, 44px); }
 .looks .acts { margin: 8px 0 14px; }
 .looks .file { font-weight: 600; }
 .looks .off { opacity: .6; }
@@ -493,6 +513,11 @@ dialog footer:empty { padding: 0; border: 0; }
 .colors { display: grid; grid-template-columns: repeat(8, minmax(0, 44px)); gap: 6px; }
 .colors span { display: grid; place-items: center; height: 44px; border-radius: var(--rc); background: var(--j); }
 .colors :checked + span { box-shadow: 0 0 0 2px var(--card), 0 0 0 4.5px var(--ink); }
+/* a colour of one's own, and what a shift will look like in it */
+.tint { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 16px; margin-top: -4px; }
+[type="color"] { width: 88px; height: 44px; padding: 4px; border: 1px solid var(--field); border-radius: var(--rc); background: var(--inset); cursor: pointer; }
+.colors:not(:has(:checked)) + .tint [type="color"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4.5px var(--ink); }
+.demo { flex: 0 1 180px; min-width: 0; }
 .rates { display: grid; gap: 12px; }
 .rate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 8px; }
 .rate > :first-child { grid-column: 1 / -1; }
@@ -520,24 +545,21 @@ h3 + .slip { padding-top: 0; border-top: 0; }
   /* the month switcher sits in the head of the salary card; messages move above both */
   [data-view="home"] { display: flex; flex-direction: column; }
   [data-view="home"] > :is(.note, .start) { order: -1; }
-  [data-view="home"] > .head { position: relative; z-index: 1; min-height: 44px; margin: 5px 6px -49px; padding: 0 0 0 9px; background: none; box-shadow: none; color: #fff; }
+  [data-view="home"] > .head { position: relative; z-index: 1; min-height: 44px; margin: 5px 6px -49px; padding: 0 0 0 9px; background: none; box-shadow: none; color: var(--on); transition: color .2s; }
   [data-view="home"] > .head h1 { font-size: 23px; }
-  [data-view="home"] > .head small { color: var(--hs); }
+  [data-view="home"] > .head small { color: var(--quiet); }
   [data-view="home"] > .head .btn { border-color: transparent; background: rgb(0 0 0 / .24); }
   .hero { padding-top: 55px; }
-  .hero > h2 { font-size: 14px; color: var(--hs); }
+  .hero > h2 { font-size: 14px; color: var(--quiet); }
   .hero .btn { align-self: end; padding-inline: 12px; }
   .long { display: none; }
   /* region, language and light share one row with the brand */
   .tools { gap: 4px; }
   .tools .seg span { padding: 0 7px; font-size: 13px; }
-  /* both limits on one sheet: the figures side by side, the sentences below them over the whole width */
-  .limits { --between: 20px; grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 var(--between); padding-block: 10px; }
-  .limits .sum { grid-row: span 7; padding: 0; border: 0; background: none; box-shadow: none; }
-  .limits .mid > p:first-child { font-size: clamp(11px, 3.2vw, 12.5px); letter-spacing: -.02em; }  /* the dates of a week stay on one line, also at 360 px */
-  .limits .tail { grid-row: 6; }
-  .limits .sum:not(:only-child) .tail { width: calc(200% + var(--between)); }
-  .limits .sum + .sum .tail { grid-row: 7; margin-left: calc(-100% - var(--between)); }
+  /* both figures on one sheet, side by side */
+  .limits { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 20px; padding-block: 10px; }
+  .limits .sum { padding: 0; border: 0; background: none; box-shadow: none; }
+  .limits .tally { font-size: clamp(11px, 3.2vw, 12.5px); letter-spacing: -.02em; }  /* the dates of a week stay on one line, also at 360 px */
   .note.sample { flex-wrap: nowrap; padding: 6px 6px 6px 14px; font-size: 13px; }
   .note.sample .btn { font-size: 13px; padding-inline: 11px; }
   .strip [data-act="batch"], .strip [data-act="undo"] { width: 44px; padding: 0; }
@@ -566,11 +588,11 @@ h3 + .slip { padding-top: 0; border-top: 0; }
   .brand { position: static; height: 72px; padding: 0 18px; border-radius: 0 0 0 var(--rc); }
   .logo { width: 28px; height: 28px; }
   .word svg { width: 28px; height: 28px; }
-  nav { position: static; grid-auto-columns: 74px; height: 72px; padding: 8px; border: 0; border-radius: 0 0 var(--rc) 0; background: var(--rail); box-shadow: 0 8px 18px -8px rgb(0 0 0 / .55); }
-  nav a { color: #fff; }
-  nav a:hover { background: rgb(0 0 0 / .25); color: #fff; }
+  nav { position: static; grid-auto-columns: 74px; height: 72px; padding: 8px; border: 0; border-radius: 0 0 var(--rc) 0; background: var(--plaque); box-shadow: 0 8px 18px -8px rgb(0 0 0 / calc(.55 * var(--a))); }
+  nav a { color: var(--on); }
+  nav a:hover { background: rgb(0 0 0 / .25); color: var(--on); }
   nav a[aria-current] { background: #fff; color: var(--h1); }
-  nav a:focus-visible, .brand:focus-visible { outline-color: #fff; outline-offset: -3px; }
+  nav a:focus-visible, .brand:focus-visible { outline-color: var(--on); outline-offset: -3px; }
   .tools { right: 24px; top: calc(12px - var(--band)); }
   .head { display: inline-flex; min-width: min(100%, 380px); min-height: 62px; padding: 7px 9px 7px 22px; }
   .eyebrow { display: block; }
@@ -578,15 +600,12 @@ h3 + .slip { padding-top: 0; border-top: 0; }
   .note { padding: 9px 10px 9px 18px; }
   .big { font-size: 46px; }
   .sum { padding-block: 16px; }
-  .cards .sum .top h2 { grid-column: 1; }
-  .cards .sum .badge { grid-area: 1 / 2; align-self: start; }
-  .cards .sum .mid > p:first-child { grid-column: 1 / -1; }
-  .sum .top h2 { font-size: 15.5px; }
+  .cards .sum h2 { font-size: 15.5px; }
   .mid > p:first-child { font-size: 13.5px; }
-  .fig b { font-size: 29px; }
+  .fig b { font-size: 36px; }
   .bar { height: 17px; }
   .tally, .tail .say { font-size: 13.5px; }
-  .aside, .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wide { grid-column: 1 / -1; }
   .hours { grid-template-rows: auto 1fr; }
   .hours .stack { grid-area: 1 / 2 / span 2; }
@@ -649,7 +668,7 @@ h3 + .slip { padding-top: 0; border-top: 0; }
 @media (min-width: 720px) and (max-width: 859.98px) { nav { grid-auto-columns: 62px; } .side { padding-left: 16px; } .brand { padding: 0 12px; } .tools { right: 16px; gap: 4px; } .tools .seg span { padding: 0 9px; } }
 @media (min-width: 900px) {
   .cards { grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)); }
-  .cards > .hero { grid-column: auto; grid-row: span 6; }
+  .cards > .hero { grid-column: auto; grid-row: span 5; }
   .cards.two { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
   .cards.two .sum { grid-column: auto; }
 }
@@ -657,12 +676,12 @@ h3 + .slip { padding-top: 0; border-top: 0; }
 /* ---------- desktop: plaque and page form one centred group, the same amount of landscape shows on both sides ---------- */
 @media (min-width: 1080px) {
   :root { --page: min(100vw - 196px, 640px + 36vw, 1440px); --left: calc((100vw - var(--page) - 140px) / 2 + 140px); }
-  .side { display: block; position: fixed; pointer-events: auto; left: calc(var(--left) - 140px); top: 24px; width: 116px; height: auto; max-height: calc(100vh - 48px); overflow: hidden auto; padding: 8px; border-radius: var(--r); background: var(--rail); box-shadow: 0 18px 40px -18px rgb(0 0 0 / .7), inset 0 0 0 1px rgb(255 255 255 / .16); }
+  .side { display: block; position: fixed; pointer-events: auto; left: calc(var(--left) - 140px); top: 24px; width: 116px; height: auto; max-height: calc(100vh - 48px); overflow: hidden auto; padding: 8px; border-radius: var(--r); background: var(--plaque); box-shadow: 0 18px 40px -18px rgb(0 0 0 / calc(.7 * var(--a))), inset 0 0 0 1px rgb(255 255 255 / calc(.16 * var(--a))); }
   .brand { position: static; flex-direction: column; gap: 12px; height: auto; padding: 16px 0 18px; border-radius: var(--rc); background: none; box-shadow: none; }
   .logo { width: 32px; height: 32px; }
   .word { flex-direction: column; gap: 7px; }
   .word svg { width: 40px; height: 40px; stroke-width: 7; }
-  nav { position: static; grid-auto-flow: row; grid-auto-columns: auto; gap: 4px; height: auto; padding: 8px 0 0; border-top: 1px solid rgb(255 255 255 / .28); border-radius: 0; background: none; box-shadow: none; }
+  nav { position: static; grid-auto-flow: row; grid-auto-columns: auto; gap: 4px; height: auto; padding: 8px 0 0; border-top: 1px solid color-mix(in srgb, var(--on) 28%, transparent); border-radius: 0; background: none; box-shadow: none; }
   nav a { min-height: 60px; font-size: 13px; }
   .page { width: var(--page); margin-left: var(--left); padding: 24px 0 32px; }
   .tools { top: 24px; right: 0; height: 62px; padding: 0 9px; border-radius: var(--r); background: var(--pane); box-shadow: var(--lift); }
@@ -671,8 +690,6 @@ h3 + .slip { padding-top: 0; border-top: 0; }
 @media (min-width: 1200px) {
   .cards, .cards.two { grid-template-columns: minmax(0, 1fr) 316px 316px; }
   .cards.two { grid-template-columns: minmax(0, 1fr) 316px; }
-  .desk { grid-template-columns: minmax(0, 1fr) 316px; }
-  .aside { grid-template-columns: minmax(0, 1fr); }
   .scenes { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 /* fingers: every control is at least 44px high */
@@ -683,22 +700,36 @@ h3 + .slip { padding-top: 0; border-top: 0; }
   .colors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tail a { display: inline-block; padding-block: 13px; margin-block: -13px; }
 }
-/* ---------- cards below 100%: panels let the backdrop through, blurred. Text, controls and the salary card stay solid, dialogs and the menu nearly so ----------
-   Lines become a share of the ink, and quiet text moves closer to it, so both hold on any picture. */
+/* ---------- cards below 100%: every surface of the page lets the backdrop through, at 0% all of it. Text and controls stay solid, dialogs and the menu of a phone nearly so ----------
+   Lines become a share of the ink, and quiet text moves closer to it, so both hold on any picture. At 0% only a faint grid is left of the calendar. */
 [data-glass][data-scene][data-theme] {
   --pane: color-mix(in srgb, var(--card) var(--alpha), transparent); --well: color-mix(in srgb, var(--inset) var(--alpha), transparent); --panel: color-mix(in srgb, var(--card) var(--firm), transparent);
-  --rail: linear-gradient(165deg, color-mix(in srgb, var(--h1) var(--firm), transparent), color-mix(in srgb, var(--h2) var(--firm), transparent));
-  --line: color-mix(in srgb, var(--ink) 17%, transparent); --edge: color-mix(in srgb, var(--ink) 13%, transparent); --ink2: color-mix(in srgb, var(--field) 28%, var(--ink));
+  --plaque: linear-gradient(165deg, color-mix(in srgb, var(--h1) var(--alpha), transparent), color-mix(in srgb, var(--h2) var(--alpha), transparent));
+  --line: color-mix(in srgb, var(--ink) calc(11% + 6% * var(--a)), transparent); --edge: color-mix(in srgb, var(--ink) calc(13% * var(--a)), transparent); --ink2: color-mix(in srgb, var(--field) 28%, var(--ink));
+  --halo: 0 0 2px var(--card), 0 0 7px var(--card); --glow: 0 0 6px var(--h1);
 }
-[data-glass] :where(.card:not(.hero), .head, #foot, .brand, nav, dialog) { backdrop-filter: blur(10px); }
 /* a soft halo in the colour of the card, for a picture that is as dark or as light as the text */
-[data-glass] :where(.card:not(.hero), .head, #foot) { text-shadow: 0 0 2px var(--card), 0 0 7px var(--card); }
-[data-glass] :is(.hero, .btn.main, :checked + span, .now .num b) { text-shadow: none; }
+[data-glass] :where(.card, .head, .tools) { text-shadow: var(--halo); }
+[data-glass] :where(.hero, .brand, nav) { text-shadow: var(--glow); }
+[data-glass] :is(.btn, .badge, .vac, .hol .num b, .now .num b, .thumb, :checked + span, nav a[aria-current]) { text-shadow: none; }
+[data-glass] .chart { filter: drop-shadow(0 0 2px var(--card)); }  /* text in a drawing has no text-shadow */
 [data-glass] .enter { animation-name: enter-glass; }  /* a fading page would switch the blur off until it has arrived */
 @keyframes enter-glass { from { transform: translateY(6px); } }
-@media (max-width: 719.98px) { [data-glass] :is(.head, .limits .sum) { backdrop-filter: none; } [data-glass] .head { text-shadow: none; } }  /* these have no surface of their own there */
+/* below 60% the season colour no longer carries white text: the salary card and the plaque change to the ink of the theme, with a halo like the rest.
+   The halo gets denser there, and the lines take a grey that shows on dark and on light pictures */
+[data-clear][data-scene][data-theme] {
+  --on: var(--ink); --quiet: var(--ink2); --ink2: color-mix(in srgb, var(--field) 10%, var(--ink)); --line: rgb(128 128 128 / .4);
+  --halo: 0 0 1px var(--card), 0 0 2px var(--card), 0 0 3px var(--card), 0 0 4px var(--card), 0 0 6px var(--card), 0 0 10px var(--card), 0 0 16px var(--card); --glow: var(--halo);
+}
+[data-clear] .hero .btn { border-color: var(--field); background: var(--card); color: var(--ink); }
+[data-clear] nav a[aria-current] { background: var(--accent); color: var(--onaccent); }
+[data-clear] :is(.logo, .word, nav a:not([aria-current]) .i, .marks, .gauge, .legend i:not(.vac)), [data-clear] .hit::after { filter: drop-shadow(0 0 1px var(--card)) drop-shadow(0 0 3px var(--card)); }
+@media (max-width: 719.98px) { [data-glass][data-theme] [data-view="home"] > .head { text-shadow: var(--glow); } [data-clear][data-theme] [data-view="home"] > .head .btn { background: var(--card); color: var(--ink); } }
 @media (min-width: 720px) { [data-glass] .sheet :is(th, td):first-child { background: none; } }  /* nothing scrolls below them there */
-@media (min-width: 1080px) { [data-glass] :is(.side, .tools) { backdrop-filter: blur(10px); } [data-glass] .side > * { backdrop-filter: none; } }
+/* the blur is a choice of its own. At 0 px there is no filter at all, and the backdrop stays as sharp as it is */
+[data-blur] :where(.card, .head, .brand, nav, dialog) { backdrop-filter: blur(var(--blur)); }
+@media (max-width: 719.98px) { [data-blur] :is([data-view="home"] > .head, .limits .sum) { backdrop-filter: none; } }  /* these have no surface of their own there */
+@media (min-width: 1080px) { [data-blur] :is(.side, .tools) { backdrop-filter: blur(var(--blur)); } [data-blur] .side > * { backdrop-filter: none; } }
 @media (forced-colors: active) { :checked + span, i.done, i.more, .track i, .now .num b { forced-color-adjust: none; } }
 
 /* ---------- drifting particles: opacity and transform only, so nothing is laid out or repainted ----------
@@ -815,7 +846,7 @@ h3 + .slip { padding-top: 0; border-top: 0; }
 /* YOHAKU core: pure domain logic, no DOM. Dates are ISO strings, times are integer minutes, money is integer yen. */
 const Core = (() => {
   'use strict';
-  const APP = 'yohaku', VERSION = '1.5.0', SCHEMA = 4, BASE = '2000-01-01';
+  const APP = 'yohaku', VERSION = '1.5.1', SCHEMA = 4, BASE = '2000-01-01';
   const DAY = 1440, DAILY = 480, WEEK_CAP = 1680, VAC_CAP = 2400;
   const WEATHER = ['sunny', 'cloudy', 'rainy', 'snowy'], MOODS = ['happy', 'calm', 'tired', 'sad'], NOTE_MAX = 500;
 
@@ -1203,7 +1234,8 @@ const Core = (() => {
   const PREFS = {
     region: ['jp', 'cn'], lang: ['ja', 'zh'], theme: ['light', 'dark', 'auto'], scene: ['season', 'sakura', 'forest', 'momiji', 'winter', 'starry'], card: ['standard', 'soft'],
     fxMode: ['full', 'rail', 'off'], events: ['on', 'off'], font: ['gothic', 'mincho', 'maru', 'mono'], bgMotion: ['on', 'off'],
-    cardAlpha: [100, 95, 90, 85, 80, 75, 70, 65, 60, 55], veil: [15, 0, 5, 10, 20, 25, 30, 35, 40, 45, 50, 55, 60],  // percent
+    cardAlpha: Array.from({ length: 21 }, (_, i) => 100 - i * 5), veil: [15, 0, 5, 10, 20, 25, 30, 35, 40, 45, 50, 55, 60],  // percent
+    blur: Array.from({ length: 21 }, (_, i) => i),     // px
   };
   /* The landscape to show: with "season", the one of the month it really is, whichever month is open in the calendar. */
   const sceneOf = (scene, month) => (scene === 'season' ? ['winter', 'sakura', 'forest', 'momiji'][Math.floor(month % 12 / 3)] : scene);
@@ -1259,6 +1291,8 @@ const Core = (() => {
     const words = n.text.trim();
     return words || n.weather || n.mood ? { text: words, weather: n.weather, mood: n.mood } : null;
   }
+  /* One of the eight colours by its number, or since v1.5.1 a colour of one's own. */
+  const isTint = c => typeof c === 'string' && /^#[\da-f]{6}$/.test(c);
   const cleanBreaks = v => keep(keep(list(v), b => isTime(b.start) && isTime(b.end) && b.start !== b.end), (b, i) => i < 6).map(b => ({ start: b.start, end: b.end }));
   function cleanJob(j) {
     const d = newJob(), seen = new Set();
@@ -1266,7 +1300,7 @@ const Core = (() => {
       .map(r => ({ from: r.from, rate: int(r.rate ?? null, 0, 100000, 1200), bonus: int(r.bonus, 0, 100000, 0) })).sort((a, b) => (a.from < b.from ? -1 : 1));
     if (!rates.length) odd++;                          // a wage cannot be guessed: the default below only keeps the page working
     return {
-      id: j.id, name: text(j.name, 30), preset: pick(j.preset, ['default', 'cafe', 'books', 'hotel']), color: int(j.color, 0, 7, 0), archived: bool(j.archived, false),
+      id: j.id, name: text(j.name, 30), preset: pick(j.preset, ['default', 'cafe', 'books', 'hotel']), color: isTint(j.color) ? j.color : int(j.color, 0, 7, 0), archived: bool(j.archived, false),
       rates: rates.length ? rates : d.rates, start: use(j.start, isTime(j.start), d.start), end: use(j.end, isTime(j.end) && j.end !== j.start, d.end),
       breaks: gap(j.breaks) ? d.breaks : cleanBreaks(j.breaks),
       weekdays: [...new Set(keep(use(j.weekdays, Array.isArray(j.weekdays), d.weekdays), w => Number.isInteger(w) && w >= 0 && w <= 6))],
@@ -1365,8 +1399,8 @@ const dress = p => {
   Core.locate(p.region);
   el.lang = p.lang === 'zh' ? 'zh-CN' : 'ja';
   Object.assign(el.dataset, { theme: p.theme === 'auto' ? (dark.matches ? 'dark' : 'light') : p.theme, scene: Core.sceneOf(p.scene, new Date().getMonth() + 1), card: p.card, fx: p.fxMode, font: p.font });
-  el.toggleAttribute('data-glass', p.cardAlpha < 100);
-  for (const [k, v] of Object.entries({ alpha: p.cardAlpha, firm: Math.max(88, p.cardAlpha), veil: p.veil })) el.style.setProperty(`--${k}`, `${v}%`);
+  for (const [k, on] of Object.entries({ glass: p.cardAlpha < 100, clear: p.cardAlpha < 60, blur: p.cardAlpha < 100 && p.blur > 0 })) el.toggleAttribute(`data-${k}`, on);
+  for (const [k, v] of Object.entries({ alpha: `${p.cardAlpha}%`, a: p.cardAlpha / 100, firm: `${Math.max(96, p.cardAlpha)}%`, veil: `${p.veil}%`, blur: `${p.blur}px` })) el.style.setProperty(`--${k}`, v);
 };
 const readLook = () => {
   let saved = null, book = null;
@@ -1406,7 +1440,6 @@ try { document.documentElement.toggleAttribute('data-paper', /wallpaper/.test(lo
 <main class="page">
   <div class="tools" id="tools"></div>
   <div id="main" tabindex="-1"></div>
-  <footer id="foot"></footer>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
@@ -1441,8 +1474,11 @@ const WORDS = {
   cancel: ['やめる', '取消'],
   save: ['保存', '保存'],
   del: ['削除', '删除'],
+  edit: ['編集', '编辑'],
   undo: ['元に戻す', '撤销'],
   undone: ['元に戻しました', '已撤销'],
+  undoMore: ['元に戻しました。続けて戻せます：{m}', '已撤销。还可以继续恢复：{m}'],
+  undoLeft: ['ほかに{n}件戻せます', '还可恢复{n}步'],
   saved: ['保存しました', '已保存'],
   week: ['日月火水木金土', '日一二三四五六'],
   wd: ['{d}', '周{d}'],
@@ -1460,6 +1496,9 @@ const WORDS = {
   upto: ['{v}以下', '不超过{v}'],
   under: ['{v}未満', '低于{v}'],
   count: ['{n}回', '{n}个班次'],
+  est: ['目安', '估算'],
+  refer: ['あくまで目安です。', '仅供参考。'],
+  how: ['計算のしかた', '怎么算的？'],
   left: ['あと', '还剩'],
   overBy: ['超過', '超出'],
   plus28: ['28時間＋', '28小时＋'],
@@ -1476,7 +1515,6 @@ const WORDS = {
   salaryNote: ['交通費込み・税引前', '含交通费、税前'],
   detail: ['内訳を見る', '查看明细'],
   dayCount: ['{n}日', '{n}天'],
-  parts: ['給料の内訳', '工资明细'],
   p_base: ['基本給', '基本工资'],
   p_rest: ['土日祝の加算', '周末节假日津贴'],
   p_night: ['深夜 +25%', '深夜 +25%'],
@@ -1498,10 +1536,17 @@ const WORDS = {
   thisMonth: ['今月へ', '回到本月'],
   worst: ['いちばん厳しい7日間', '最紧张的7天'],
   worstDay: ['休暇中に8時間を超えた日', '长假中超过8小时的一天'],
+  busyLeft: ['いちばん多い7日間、あと', '最忙的7天还剩'],
+  busyOver: ['いちばん多い7日間、オーバー', '最忙的7天超出'],
+  busyPlus: ['いちばん多い7日間、28時間より', '最忙的7天比28小时多'],
+  busyDay: ['長期休暇の1日上限をオーバー', '长假中有一天超出'],
   noWork: ['勤務なし', '没有班次'],
   moreAlerts: ['ほかに注意が必要な期間 {n}件', '另有{n}段时间需要注意'],
-  wallOf: ['{v}の壁', '{v}上限'],
-  wallOwn: ['自分で決めた上限', '自定义上限'],
+  thisYear: ['今年', '今年'],
+  earnLeft: ['{y}はあと', '{y}还能赚'],
+  earnPlan: ['このままだと超えます', '照现在的排班会超'],
+  earnDone: ['{y}はもう超えています', '{y}已经超出'],
+  limitIs: ['上限', '上限'],
   closed: ['{d}以降の勤務は{y}年の収入に入ります', '{d}起的班次计入{y}年收入'],
   timesLeft: ['いまの数え方なら、いつものシフトであと{n}回', '当前统计口径下，平时的班次还能再上{n}次'],
   allDays: ['いまの数え方なら、{d}まで毎日入っても目安を超えません', '当前统计口径下，到{d}为止每天都上班也不会超出参考额'],
@@ -1517,12 +1562,22 @@ const WORDS = {
   list: ['一覧', '列表'],
   addShift: ['シフトを追加', '添加班次'],
   batch: ['まとめて入力', '批量添加'],
+  more: ['その他', '更多'],
   clear: ['この月のシフトを消去', '清空本月班次'],
   clearAsk: ['{m}月のシフト{n}件を消しますか？', '要清空{m}月的{n}个班次吗？'],
   clearBody: ['ひとことメモは残ります。消した直後なら「元に戻す」で戻せます。', '每日随笔会保留。清空后可以马上用「撤销」恢复。'],
   clearDo: ['消去する', '清空'],
   cleared: ['{m}月のシフトを消去しました', '已清空{m}月的班次'],
-  inWorst: ['いちばん厳しい7日間に入る日', '在最紧张的7天之内'],
+  dayClear: ['この日のシフトを消去（{n}件）', '清空当天班次（{n}个）'],
+  dayClearAsk: ['{d}のシフト{n}件を消しますか？', '要清空{d}的{n}个班次吗？'],
+  dayClearBody: ['ひとことメモは残ります。', '每日随笔会保留。'],
+  dayClearLate: ['前日から続く勤務は消えません。', '前一天延续过来的班次不会删除。'],
+  dayCleared: ['{d}のシフト{n}件を消去しました', '已清空{d}的{n}个班次'],
+  dropped: ['{s}を削除しました', '已删除{s}'],
+  lateDel: ['このシフト全体を削除（{d} 開始）', '删除整个班次（{d} 开始）'],
+  lateAsk: ['このシフト全体を削除しますか？', '要删除整个班次吗？'],
+  lateBody: ['日をまたぐ勤務なので、両方の日から消えます。', '这个班次跨越两天，删除后两天都会移除。'],
+  inWorst: ['いちばん多い7日間に入る日', '在最忙的7天之内'],
   vac: ['長期休暇', '长假'],
   vacMark: ['休', '假'],
   listNone: ['この月のシフトはありません。日付を選ぶか「シフトを追加」から入れてください。', '本月没有班次。请点选日期，或使用「添加班次」。'],
@@ -1672,6 +1727,7 @@ const WORDS = {
   prevYear: ['前の年', '上一年'],
   nextYear: ['次の年', '下一年'],
   basis: ['収入の数え方', '收入统计方式'],
+  roomFor: ['いつものシフト、あと何回？', '平时的班次还能上几次？'],
   basisPay: ['支給日で数える', '按发薪日'],
   basisWork: ['勤務日で数える', '按出勤日'],
   basisPayHint: ['税金の計算では、支給日のある年の収入になります。', '计算税金时，以发薪日所在的年份为准。'],
@@ -1683,25 +1739,23 @@ const WORDS = {
   each: ['1回 {v}', '每次{v}'],
   eachHint: ['残りの日付をひとつずつ、土日祝の加算・昇給・残業・交通費の月上限も入れて計算しています。どの日を選んでも、この画面の合計が上限を超えない回数です。扶養や税金の判定を保証するものではありません。', '按剩余的每一天逐日计算，已计入周末节假日津贴、加薪、加班和交通费每月上限。无论选哪几天，本页面的合计都不会超出上限，但不代表对扶养或税务认定的保证。'],
   counted: ['{a}〜{b}の勤務が{y}年分', '{a}～{b}的班次计入{y}年'],
-  walls: ['年収の壁', '年收上限（年収の壁）'],
-  wallsHint: ['目安にする壁を選ぶと、上のグラフとシフト画面に反映します。', '选择要参考的上限后，会反映在上方图表和班次页面。'],
-  refOnly: ['参考', '参考'],
-  w_tax: ['所得税', '所得税'],
-  w_si: ['社会保険の扶養', '社会保险扶养'],
-  w_young: ['社会保険の扶養(19〜22歳)', '社会保险扶养（19～22岁）'],
-  w_custom: ['自分で決めた上限', '自定义上限'],
-  w_resident: ['住民税', '住民税'],
-  w_dependent: ['税の扶養', '税务扶养'],
-  w_student: ['勤労学生控除', '勤劳学生扣除'],
-  n_tax: ['本人に所得税がかからない目安。交通費は除く', '本人不用交所得税的标准，不含交通费'],
+  swap: ['上限を選ぶ', '更换上限'],
+  swapNote: ['ほかの上限（参考）', '其他上限（仅作对照）'],
+  w_tax: ['自分に所得税がかからない', '自己不用交所得税'],
+  w_si: ['家族の社会保険に入ったまま', '留在家人的社会保险里'],
+  w_young: ['家族の社会保険に入ったまま（19〜22歳）', '留在家人的社会保险里（19～22岁）'],
+  w_custom: ['自分で決める', '自己定一个金额'],
+  w_resident: ['自分に住民税がかからない', '自己不用交住民税'],
+  w_dependent: ['親や配偶者が税の控除を受けられる', '父母或配偶可以少交税'],
+  w_student: ['学生本人が勤労学生控除を使える', '学生本人可以用「勤劳学生扣除」'],
   estimate: ['年間累計目安（実際の扶養認定は見込み年収で判断）', '年度累计参考（实际认定按预计年收入判断）'],
-  age: ['19〜22歳', '19～22岁'],
-  n_si: ['1〜12月の合計、交通費込み', '1～12月合计，含交通费'],
-  n_young: ['1〜12月の合計、交通費込み。その年の12月31日に19〜22歳の人が対象で、配偶者は対象外', '1～12月合计，含交通费。仅适用于当年12月31日为19～22岁的人，配偶者除外'],
-  n_custom: ['金額と交通費の扱いを決められます', '可自行设定金额和是否含交通费'],
-  n_resident: ['単身の場合の例。市区町村によって違います', '以单身为例，各市区町村有所不同'],
-  n_dependent: ['親や配偶者が控除を受けられる目安', '父母或配偶者可以享受扣除的标准'],
-  n_student: ['在学中の本人が控除を使える目安', '在校生本人可以使用该扣除的标准'],
+  n_tax: ['だれでも。交通費は除く', '所有人适用。不含交通费'],
+  n_si: ['19〜22歳以外の人と、配偶者。交通費込み', '19～22岁以外的人，以及配偶。含交通费'],
+  n_young: ['その年の12月31日に19〜22歳の人。配偶者は除く。交通費込み', '当年12月31日为19～22岁的人，配偶除外。含交通费'],
+  n_custom: ['金額と、交通費を含めるかどうかを決められます', '金额和是否含交通费都可以自己定'],
+  n_resident: ['単身の例。市区町村によって違います。交通費は除く', '以单身为例，各市区町村有所不同。不含交通费'],
+  n_dependent: ['扶養に入っている人。交通費は除く', '被家人扶养的人。不含交通费'],
+  n_student: ['在学中の人。交通費は除く', '在校学生。不含交通费'],
   customLimit: ['上限の金額', '上限金额'],
   customFare: ['交通費を含める', '包含交通费'],
   chart: ['月ごとの収入', '每月收入'],
@@ -1742,6 +1796,7 @@ const WORDS = {
   jobBack: ['勤務中に戻す', '恢复使用'],
   jobEndHint: ['終了にすると新しいシフトで選べなくなります。過去の記録と収入は残ります。', '标记后不能再用于新班次，过去的记录和收入会保留。'],
   color: ['色', '颜色'],
+  tint: ['好きな色', '自定义颜色'],
   colors: ['青,橙,緑,黄,桃,深緑,紫,茶', '蓝,橙,绿,黄,粉,深绿,紫,棕'],
   usual: ['いつものシフト', '平时的班次'],
   rate: ['時給', '时薪'],
@@ -1805,7 +1860,8 @@ const WORDS = {
   own: ['見た目のカスタマイズ', '外观自定义'],
   ownHint: ['選んだ壁紙とフォントは、この端末のブラウザの中だけに保存します。バックアップのファイルには入らず、インターネットにも送りません。', '选择的壁纸和字体只保存在本设备的浏览器中，不会写入备份文件，也不会上传到网络。'],
   paper: ['壁紙', '壁纸'],
-  paperHint: ['画像（JPEG・PNG・WebP・GIF・AVIF）か短い動画（MP4・WebM）を1つ選べます。30MBまで。動く GIF や WebP は、動いたまま表示します。', '可以选择一张图片（JPEG、PNG、WebP、GIF、AVIF）或一段短视频（MP4、WebM），不超过30MB。动态 GIF 和 WebP 会照常播放。'],
+  paperHint: ['画像（JPEG・PNG・WebP・GIF・AVIF）か短い動画（MP4・WebM）を1つ選べます。30MBまで。', '可以选择一张图片（JPEG、PNG、WebP、GIF、AVIF）或一段短视频（MP4、WebM），不超过30MB。'],
+  paperSharp: ['画像も動画も圧縮しません。「背景のぼかし」を0pxにすると、いちばんくっきり見えます。', '不会压缩原图与视频；将背景模糊设为 0px 可呈现最锐利画面。'],
   paperPick: ['壁紙を選ぶ', '选择壁纸'],
   paperSwap: ['別の壁紙にする', '更换壁纸'],
   paperOff: ['元の風景に戻す', '恢复内置风景'],
@@ -1814,8 +1870,10 @@ const WORDS = {
   veil: ['背景をやわらげる', '背景遮罩'],
   veilHint: ['ライトでは明るく、ダークでは暗い幕を壁紙に重ねて、文字を読みやすくします。', '在壁纸上叠加一层遮罩：浅色时变柔和，深色时压暗，让文字更清楚。'],
   veilNone: ['壁紙を選ぶと使えます。', '选择壁纸后可以使用。'],
-  cardAlpha: ['カードの不透明度', '卡片透明度'],
-  alphaHint: ['100%では透けません。下げるほど、後ろの風景や壁紙が透けて見えます。文字は薄くなりません。', '100%为完全不透明。数值越低，背后的风景或壁纸越明显，文字不会变淡。'],
+  cardAlpha: ['カードの不透明度', '卡片不透明度'],
+  alphaHint: ['0%で完全に透明、100%で透けません。カード、カレンダー、給料のカード、シフトの色がまとめて変わります。文字は薄くなりません。', '0%为完全透明，100%为完全不透明。卡片、日历、工资主卡和班次的底色会一起变化，文字不会变淡。'],
+  blur: ['背景のぼかし', '背景模糊度'],
+  blurHint: ['0pxではぼかしません。カードの不透明度を100%より下げると、カードの後ろに効きます。', '0px为不模糊。卡片不透明度低于100%时，对卡片背后的画面生效。'],
   font: ['フォント', '字体'],
   f_gothic: ['ゴシック（標準）', '默认无衬线'],
   f_mincho: ['明朝体', '手账明朝'],
@@ -1864,10 +1922,11 @@ const WORDS = {
   basisPayHint_cn: ['支給日のある年の収入として数えます。', '按发薪日所在的年份统计。'],
   basisWorkHint_cn: ['働いた日の年で数えます。', '按出勤日所在的年份统计。'],
   goal: ['年間の収入目標', '年度收入目标'],
+  goalIs: ['目標', '目标'],
+  goalSwap: ['目標を変える', '修改目标'],
   goalSum: ['目標の金額', '目标金额'],
-  goalHint: ['1年の収入の目標を、自由に決められます。上のグラフとシフト画面に反映します。', '可以自由设定全年的收入目标，会反映在上方图表和班次页面。'],
-  goalLeft: ['目標まで', '还差'],
-  goalOver: ['目標を上回る', '超出目标'],
+  goalLeft: ['{y}の目標まで、あと', '离{y}的目标还差'],
+  goalOver: ['{y}の目標より多い', '比{y}的目标多'],
   goalDone: ['達成', '已达成'],
   goalPlan: ['予定で達成', '按安排可达成'],
   book: ['記録の保管', '数据管理'],
@@ -1966,6 +2025,7 @@ const WORDS = {
     drafts: new Map(),                                   // amounts typed into the income page and not saved yet
     jot: null,                                           // the note of the day that is open, as far as it is written
     refused: false,                                      // the last change was not saved because another tab was busy
+    wanted: null,                                        // the part of the next page to open and show
     sheet: null, yes: null, again: null, quit: null, held: null, press: null,
   };
 
@@ -2058,7 +2118,9 @@ const WORDS = {
 
   /* Every change goes through here. `change` gets the latest records and returns the top-level fields it replaces, so undo only has to keep the previous references.
      As soon as other records have been loaded, a change decided on the older ones is refused. One that replaces a single value on the page brings `fits` instead:
-     asked right before the write, it says whether that value is still the one that was on screen, and if not, it tells the user. */
+     asked right before the write, it says whether that value is still the one that was on screen, and if not, it tells the user.
+     Undo goes back one step. Only what was removed in the window of a day can be brought back step by step (`prev`), as long as that window or what follows it is `open`.
+     `undoable` is true, false, or the step that is next after an undo. */
   function commit(change, msg, undoable = true, fits = null) {
     const { sheet, era } = S;
     return inTurn(() => {
@@ -2078,18 +2140,26 @@ const WORDS = {
         try { const text = JSON.stringify(next); localStorage.setItem(KEY.data, text); Object.assign(S, { saved: text, unsaved: false }); } catch { S.unsaved = true; }
       }
       book(next);
-      if (msg) S.undo = undoable ? { was: some(was, keys), now: some(next, keys) } : null;
+      const inside = !!fits && !!S.sheet?.follows && !!patch.shifts, before = S.undo?.open ? S.undo : null;
+      if (msg && undoable !== true) S.undo = undoable || null;
+      else if (msg && (patch.shifts || !before)) S.undo = { was: some(was, keys), now: some(next, keys), msg, open: inside, prev: before };  // a note saved after a removal does not take the way back to the shift
       if (!fits) shut();
       render();
       const word = msg || (S.refused && t('saved'));     // after a refusal: takes the place of the message that it was not saved
       S.refused = false;
-      if (S.unsaved) toast(t('saveFail'));
+      if (inside) { S.sheet.again(); say(S.unsaved ? t('saveFail') : ''); }  // the window of the day has its own line for undo
+      else if (S.unsaved) toast(t('saveFail'));
       else if (word) toast(S.sample ? t('sampleEdit') : word, msg && undoable && undoButton());
       return true;
     });
   }
   const canUndo = () => !!S.undo && Object.keys(S.undo.now).every(k => S.data[k] === S.undo.now[k]);
   const undoButton = () => canUndo() && act('undo', t('undo'));
+  /* Removes shifts in the window of a day, which stays open together with what is being written there. Only while they are still as they were on the screen. */
+  function drop(ids, msg) {
+    const find = () => S.data.shifts.filter(s => ids.includes(s.id)), seen = find();
+    return commit(d => ({ shifts: d.shifts.filter(s => !ids.includes(s.id)) }), msg, true, () => alike(find(), seen));
+  }
 
   function setPrefs(p) {
     const { lang, region } = S.prefs;
@@ -2308,10 +2378,17 @@ const WORDS = {
   };
   PATHS.sunny = PATHS.sun;
   const icon = name => raw(`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${PATHS[name]}"/></svg>`);
-  const act = (name, label, o = {}) => h`<button type="button" class="btn ${o.kind}" data-act="${name}"${on(o.id != null, `data-id="${esc(o.id)}"`)}${on(o.off, 'disabled')}>${o.icon && icon(o.icon)}<span>${label}</span></button>`;
+  const act = (name, label, o = {}) => h`<button type="button" class="btn ${o.kind}" data-act="${name}"${on(o.id != null, `data-id="${esc(o.id)}"`)}${on(o.about, `aria-label="${esc(`${label} ${o.about}`)}"`)}${on(o.off, 'disabled')}>${o.icon && icon(o.icon)}<span>${label}</span></button>`;
   const iconAct = (name, label, ic, id) => h`<button type="button" class="btn ic" data-act="${name}"${on(id != null, `data-id="${esc(id)}"`)} aria-label="${label}" title="${label}">${icon(ic)}</button>`;
   const badge = level => h`<span class="badge ${level}">${icon(level)}${t(`lv_${level}`)}</span>`;
-  const jobTag = j => h`<span class="job" style="--j:var(--job${j.color})">${jobName(j)}</span>`;
+  const est = () => h` <small class="est">${t('est')}</small>`;
+  /* One of the eight colours of the theme, or one's own. Almost white or almost black gets a share of the ink in the theme where it could not be seen. */
+  const hue = c => {
+    if (typeof c === 'number') return `var(--job${c})`;
+    const light = [.3, .59, .11].reduce((n, k, i) => n + k * parseInt(c.slice(1 + 2 * i, 3 + 2 * i), 16) / 255, 0), part = light > .93 ? '--pale' : light < .12 && '--deep';
+    return part ? `color-mix(in srgb, ${c} var(${part}), var(--ink))` : c;
+  };
+  const jobTag = j => h`<span class="job" style="--j:${hue(j.color)}">${jobName(j)}</span>`;
   const tint = d => (Core.duty(d) ? '' : Core.holiday(d) || dow(d) === 0 ? 'sun' : dow(d) === 6 ? 'sat' : '');
   /* One choice out of a few: native radios, so arrow keys and screen readers need no extra code. */
   const seg = (name, label, value, options) => h`<fieldset class="seg"><legend class="sr">${label}</legend>${options.map(([v, text, lang]) => h`<label><input type="radio" name="${name}" value="${v}" data-on="${name}"${on(v === value, 'checked')}><span${on(lang, `lang="${lang}"`)}>${text}</span></label>`)}</fieldset>`;
@@ -2325,11 +2402,9 @@ const WORDS = {
     return h`<div class="gauge ${level}" aria-hidden="true"><div class="bar">${part('done', solid)}${part('plan', Math.min(used, cap) - solid)}${part('more', used - cap)}</div>${part('span', Math.abs(cap - used))}</div>`;
   }
   const figure = (level, left, body) => h`<p class="fig ${level}"><small>${t(level === 'check' ? 'plus28' : left < 0 ? 'overBy' : 'left')}</small>${body}</p>`;
-  const summary = o => h`<section class="card sum">
-    <div class="top"><h2>${o.title}</h2>${o.badge}</div>
-    <div class="mid"><p>${o.sub}</p>${o.fig}</div>
-    ${o.gauge}<p class="tally">${o.tally}</p><div class="tail">${o.more}</div>
-  </section>`;
+  const amount = (level, body) => h`<p class="fig ${level}">${body}</p>`;
+  /* A figure of the first page: what it says, the amount, and nothing else unless it comes close to a limit. */
+  const stat = o => h`<section class="card sum"><h2>${o.label}</h2>${o.amount}${o.gauge}<p class="tally">${o.tally}</p><div class="tail">${o.more}</div></section>`;
 
   /* ---------- what the cards show ---------- */
   const active = () => S.data.jobs.filter(j => !j.archived);
@@ -2341,17 +2416,20 @@ const WORDS = {
   function weekState(w) {
     const left = w.cap - w.min, level = grade(w.level, left, w.cap);
     return {
-      level, badge: badge(level), title: t(w.kind === 'day' ? 'worstDay' : 'worst'), sub: w.min ? range(w.from, w.to) : t('noWork'),
+      level, badge: badge(level), label: t(w.kind === 'day' ? 'busyDay' : level === 'check' ? 'busyPlus' : left < 0 ? 'busyOver' : 'busyLeft'), amount: amount(level, bigTime(Math.abs(left))), title: t(w.kind === 'day' ? 'worstDay' : 'worst'), sub: w.min ? range(w.from, w.to) : t('noWork'),
       fig: figure(level, left, bigTime(Math.abs(left))), gauge: gauge(w.min, w.cap, level), tally: `${dur(w.min)} / ${dur(w.cap)}`,
     };
   }
+  const yearName = y => (y === +S.now.slice(0, 4) ? t('thisYear') : t('year', { y }));
+  const yearTally = (used, key, limit) => [h`<span>${t('p_total')} ${yen(used)}</span>`, h`<span>${t(key)} ${limit}</span>`];
   function incomeState(y, id = S.data.settings.wall) {
     const w = Core.wall(y, id, S.data.settings), st = Core.wallState(Core.yearSum(S.data, S.model, y, S.now), w), cap = st.used + st.left;
     const level = grade(st.left < 0 ? 'over' : 'ok', st.left, cap), limit = w.limit % 1e4 ? yen(w.limit) : t('man', { n: w.limit / 1e4 });
+    const plan = [y !== +S.now.slice(0, 4) && t('year', { y }), t('earnPlan')].filter(Boolean).join(' ');
     return {
-      ...st, level, fare: w.fare, badge: badge(level), sub: h`${t('year', { y })}<span class="long"> ${t(w.strict ? 'w_si' : `w_${id}`)}</span>`, name: t(`w_${id}`), limit: t(w.strict ? 'under' : 'upto', { v: limit }),
-      short: id === 'custom' ? t('wallOwn') : h`${t('wallOf', { v: limit })}${id === 'young' && h`<span class="whole">${t('paren', { v: t('age') })}</span>`}`, strict: w.strict, caveat: w.strict && h`<p class="say">${t('estimate')}</p>`,
-      fig: figure(level, st.left, h`<b>${yen(Math.abs(st.left))}</b>`), gauge: gauge(st.used, cap, level, st.done), tally: `${yen(st.used)} / ${w.limit % 1e4 ? limit : `${w.limit / 1e4}万`}`,
+      ...st, level, fare: w.fare, strict: w.strict, badge: badge(level), name: t(`w_${id}`), about: t(`n_${id}`), limit: t(w.strict ? 'under' : 'upto', { v: limit }),
+      label: st.left >= 0 ? t('earnLeft', { y: yearName(y) }) : st.done > cap ? t('earnDone', { y: yearName(y) }) : plan,
+      amount: amount(level, h`<b>${yen(Math.abs(st.left))}</b>`), gauge: gauge(st.used, cap, level, st.done), tally: yearTally(st.used, 'limitIs', limit),
     };
   }
   /* In China mode the year has a goal instead of a limit: to reach it is good news, so nothing here warns. */
@@ -2359,8 +2437,8 @@ const WORDS = {
     const { goal, goalFare: fare } = S.data.settings, { used, done, left } = Core.wallState(Core.yearSum(S.data, S.model, y, S.now), { limit: goal, strict: false, fare });
     const word = done >= goal ? 'goalDone' : left <= 0 && 'goalPlan';
     return {
-      used, done, left, fare, name: t('goal'), short: t('goal'), limit: yen(goal), sub: t('year', { y }), badge: word && h`<span class="badge ok">${icon('ok')}${t(word)}</span>`,
-      fig: h`<p class="fig"><small>${t(left > 0 ? 'goalLeft' : 'goalOver')}</small><b>${yen(Math.abs(left))}</b></p>`, gauge: gauge(Math.min(used, goal), goal, 'ok', done), tally: `${yen(used)} / ${yen(goal)}`,
+      used, done, left, fare, level: 'ok', limit: yen(goal), badge: word && h`<span class="badge ok">${icon('ok')}${t(word)}</span>`,
+      label: t(left > 0 ? 'goalLeft' : 'goalOver', { y: yearName(y) }), amount: amount('ok', h`<b>${yen(Math.abs(left))}</b>`), gauge: gauge(Math.min(used, goal), goal, 'ok', done), tally: yearTally(used, 'goalIs', yen(goal)),
     };
   }
   const yearState = y => (cn() ? goalState(y) : incomeState(y));
@@ -2378,7 +2456,7 @@ const WORDS = {
   /* Every yen of a total in the order of a payslip. Lines without an amount stay, so two lists can be compared: only in China mode the two Japanese premiums have to be in use. */
   const partList = x => h`<dl class="parts">${[...PARTS.filter(k => !cn() || x.parts[k] || k === 'base' || k === 'rest').map(k => [t(`p_${k}`), x.parts[k], x.min[k]]), [t('fare'), x.fare], [t('p_total'), x.total]].map(([k, v, m]) => h`<div class="${!v && 'nil'}"><dt>${k}${m > 0 && h` <small>${dur(m)}</small>`}</dt><dd>${yen(v)}</dd></div>`)}</dl>`;
   /* One line per workplace: days, hours, yen, and its share of the total as a bar. */
-  const shareRow = (x, all) => { const pct = all ? Math.round(x.total / all * 100) : 0; return h`<div class="share" style="--j:var(--job${x.job.color});--p:${pct}%"><p>${jobTag(x.job)}<b>${yen(x.total)}</b></p><i></i><small>${t('dayCount', { n: x.days })}${t('dot')}${dur(x.net)}<span>${pct}%</span></small></div>`; };
+  const shareRow = (x, all) => { const pct = all ? Math.round(x.total / all * 100) : 0; return h`<div class="share" style="--j:${hue(x.job.color)};--p:${pct}%"><p>${jobTag(x.job)}<b>${yen(x.total)}</b></p><i></i><small>${t('dayCount', { n: x.days })}${t('dot')}${dur(x.net)}<span>${pct}%</span></small></div>`; };
 
   /* ---------- page frame ---------- */
   function head(title, unit) {
@@ -2400,48 +2478,42 @@ const WORDS = {
     ];
   }
 
-  /* ---------- home: one month of shifts ---------- */
+  /* ---------- home: three figures and one month of shifts. Where they come from is said on the pages behind them ---------- */
   function home() {
-    const [a, b] = bounds(), watch = student(), w = hardest(), week = weekState(w), y = S.month[0], st = yearState(y);
-    const rows = S.model.rows.filter(r => r.s.date >= a && r.s.date <= b), sum = Core.tally(rows), jobs = Core.byJob(rows);
+    const [a, b] = bounds(), watch = student(), w = hardest(), week = weekState(w), st = yearState(S.month[0]);
+    const rows = S.model.rows.filter(r => r.s.date >= a && r.s.date <= b), sum = Core.tally(rows);
     const others = alerts().filter(x => x.to >= S.now && !(x.from <= w.from && w.to <= x.to)).length;
-    const job = active().find(j => Core.yearSpan(S.data, j, y)[1] >= S.now) || active()[0], room = !cn() && roomText(reach(job, y, st), y, st);
+    const careful = (x, view, id) => x.level !== 'ok' && h`<p class="say">${x.badge} ${t('refer')} <a href="#${view}" data-act="how" data-id="${id}">${t('how')}</a></p>`;
+    const keys = (S.list ? [] : [
+      cn() && Core.breaks(a, b).length > 0 && h`<span><i class="vac off">${t('offMark')}</i>${t('offKey')}</span>`, cn() && Core.duties(a, b).length > 0 && h`<span><i class="vac duty">${t('dutyMark')}</i>${t('dutyKey')}</span>`,
+      watch && w.min > 0 && h`<span class="${week.level}"><i class="span"></i>${t(w.kind === 'day' ? 'worstDay' : 'inWorst')}</span>`,
+      [...S.model.carry.keys()].some(d => d >= a && d <= b) && h`<span><i class="late"></i>${t('carryKey')}</span>`,
+      watch && S.data.vacations.some(v => v.from <= add(b, 6) && v.to >= add(a, -6)) && h`<span><i class="vac">${t('vacMark')}</i>${t('vac')}</span>`,
+    ]).filter(Boolean);
     return h`${monthHead()}
     ${!S.data.shifts.length && !S.lock && h`<section class="card start"><h2>${t('wTitle')}</h2><p>${t('wBody')}</p><div class="acts">${act('job', t('wJob'), { id: active()[0].id })}${act('batch', t('wBatch'), { kind: 'main' })}${act('restore', t('restore'), { kind: 'plain' })}${act('sampleOn', t('wSample'), { kind: 'plain' })}</div></section>`}
     <div class="cards${!watch && ' two'}">
       ${hero(sum)}
       <div class="card limits">
-        ${summary({ ...st, title: st.short, more: [room && h`<p class="say">${active().length > 1 && jobTag(job)} ${room}</p>`, st.caveat] })}
-        ${watch && summary({ ...week, more: [w.level === 'check' && h`<p class="say">${t('capMixed')}</p>`, others > 0 && h`<p class="say"><a href="#hours">${t('moreAlerts', { n: others })}</a></p>`] })}
+        ${stat({ ...st, label: [st.label, est()], more: cn() ? st.badge : careful(st, 'income', 'how') })}
+        ${watch && stat({ ...week, tally: [h`<span>${week.sub}</span>`, h`<span>${week.tally}</span>`], more: [careful(week, 'hours', 'rules'), others > 0 && h`<p class="say"><a href="#hours">${t('moreAlerts', { n: others })}</a></p>`] })}
       </div>
     </div>
-    <div class="desk">
-      <section class="card month">
-        <div class="strip">
-          ${seg('mode', t('viewAs'), S.list ? 'list' : 'cal', [['cal', t('cal')], ['list', t('list')]])}
-          <p class="totals"><span>${t('count', { n: sum.count })}</span><span>${dur(sum.net)}</span></p>
-          <div class="acts">${canUndo() && act('undo', t('undo'), { icon: 'undo' })}${act('batch', t('batch'), { icon: 'batch' })}${act('add', t('addShift'), { icon: 'plus', kind: 'main' })}</div>
-        </div>
-        ${S.list ? listing(rows) : [calendar(watch && w, week.level), almanac()]}
-        <div class="legend">
-          ${!S.list && cn() && [Core.breaks(a, b).length > 0 && h`<span><i class="vac off">${t('offMark')}</i>${t('offKey')}</span>`, Core.duties(a, b).length > 0 && h`<span><i class="vac duty">${t('dutyMark')}</i>${t('dutyKey')}</span>`]}
-          ${!S.list && watch && w.min > 0 && h`<span class="${week.level}"><i class="span"></i>${t(w.kind === 'day' ? 'worstDay' : 'inWorst')}</span>`}
-          ${!S.list && [...S.model.carry.keys()].some(d => d >= a && d <= b) && h`<span><i class="late"></i>${t('carryKey')}</span>`}
-          ${!S.list && watch && S.data.vacations.some(v => v.from <= add(b, 6) && v.to >= add(a, -6)) && h`<span><i class="vac">${t('vacMark')}</i>${t('vac')}</span>`}
-          ${rows.length > 0 && act('clear', t('clear'), { kind: 'plain', icon: 'trash' })}
-        </div>
-      </section>
-      <div class="aside">
-        <section class="card"><h2>${t('byJob')}</h2>${jobs.length ? jobs.map(x => shareRow(x, sum.total)) : h`<p class="say">${t('slipNone')}</p>`}</section>
-        <section class="card"><h2>${t('parts')}</h2>${partList(sum)}</section>
+    <section class="card month">
+      <div class="strip">
+        ${seg('mode', t('viewAs'), S.list ? 'list' : 'cal', [['cal', t('cal')], ['list', t('list')]])}
+        <p class="totals"><span>${t('count', { n: sum.count })}</span><span>${dur(sum.net)}</span></p>
+        <div class="acts">${canUndo() && act('undo', t('undo'), { icon: 'undo' })}${act('batch', `${t('batch')} / ${t('more')}`, { icon: 'batch' })}${act('add', t('addShift'), { icon: 'plus', kind: 'main' })}</div>
       </div>
-    </div>`;
+      ${S.list ? listing(rows) : [calendar(watch && w, week.level), almanac()]}
+      ${keys.length > 0 && h`<div class="legend">${keys}</div>`}
+    </section>`;
   }
   /* The month's expected pay and the next payday: the two amounts people open the page for. */
   function hero(sum) {
     const p = Core.payouts(S.model, S.now)[0], left = p && dn(p.date) - dn(S.now), motif = raw(`<svg class="motif" aria-hidden="true" focusable="false"><use href="#m-${document.documentElement.dataset.scene}"/></svg>`);
     return h`<section class="card hero">${motif}${motif}${motif}
-      <h2>${t('salary', { m: S.month[1] })}</h2><p class="big${sum.total >= 1e6 && ' wide'}">${yen(sum.total)}</p>
+      <h2>${t('salary', { m: S.month[1] })}${est()}</h2><p class="big${sum.total >= 1e6 && ' wide'}">${yen(sum.total)}</p>
       <p class="sub"><span>${t('salaryNote')}</span><span>${t('dayCount', { n: sum.days })}${t('dot')}${dur(sum.net)}</span></p>
       ${act('slip', t('detail'), { icon: 'slip' })}
       <div class="next">${p ? h`<p><span>${t('nextPay')}</span> <b>${mdw(p.date)}</b> <span class="in">${left ? t('inDays', { n: left }) : t('today')}</span></p><p><span class="long">${[...p.jobs.keys()].map((j, i) => [i > 0 && t('dot'), jobName(j)])} </span><b>${yen(p.total)}</b></p>` : h`<p>${t('noPay')}</p>`}</div>
@@ -2454,7 +2526,7 @@ const WORDS = {
       <thead><tr>${[1, 2, 3, 4, 5, 6, 0].map(i => h`<th scope="col" class="${i === 6 ? 'sat' : i ? '' : 'sun'}">${t('week')[i]}</th>`)}</tr></thead><tbody>${weeks}</tbody></table>`;
   }
   /* A shift that runs past midnight also shows on the day it ends, as the part after 00:00. */
-  const chip = (r, late) => h`<p class="chip${late ? ' late' : Core.span(r.s)[1] > Core.DAY && ' runs'}" style="--j:var(--job${r.job.color})"><b><em>${late ? '00:00' : r.s.start}</em><span>–${r.s.end}</span></b>${S.data.jobs.length > 1 && h`<small>${jobName(r.job)}</small>`}<i>${hrs(late ? r.days[1] : r.net)}</i></p>`;
+  const chip = (r, late) => h`<p class="chip${late ? ' late' : Core.span(r.s)[1] > Core.DAY && ' runs'}" style="--j:${hue(r.job.color)}"><b><em>${late ? '00:00' : r.s.start}</em><span>–${r.s.end}</span></b>${S.data.jobs.length > 1 && h`<small>${jobName(r.job)}</small>`}<i>${hrs(late ? r.days[1] : r.net)}</i></p>`;
   const spoken = (r, late) => [late ? `${t('carryFrom', { a: r.s.start })} 00:00–${r.s.end}` : clock(r.s), jobName(r.job), dur(late ? r.days[1] : r.net)].join(' ');
   const customOf = d => S.prefs.events === 'on' && Core.custom(d)?.[L()];
   /* What a day is called. In Japan the holiday comes first. In China a break lasts for days, so the day itself does (除夕), and a mark tells the days off and the weekend days worked for them. */
@@ -2470,7 +2542,7 @@ const WORDS = {
     const vac = student() && S.model.isVac(dn(d)), hit = w && w.min && w.from <= d && d <= w.to, chips = [...late.map(r => chip(r, true)), ...rows.map(r => chip(r))], more = chips.splice(3).length;
     const cls = [tint(d), hol && !cn() && 'hol', (d < a || d > b) && 'out', d === S.now && 'now', chips.length > 0 && 'busy', chips.length > 1 && 'tight', rows.length > 1 && 'many', rows.length > 0 && late.length > 0 && 'both', hit && 'hit', hit && d === w.from && 'first', hit && d === w.to && 'last'].filter(Boolean).join(' ');
     const label = [full(d), d === S.now && t('today'), hol, duty && t('dutyKey'), custom, vac && t('vac'), jot && t('jotHas'), jot?.weather && t(jot.weather), ...late.map(r => spoken(r, true)), ...rows.map(r => spoken(r))].filter(Boolean).join(t('dot'));
-    const stripes = rows.map((r, i) => `var(--job${r.job.color}) ${i / rows.length * 100}% calc(${(i + 1) / rows.length * 100}% - 1.5px),transparent 0 ${(i + 1) / rows.length * 100}%`);
+    const stripes = rows.map((r, i) => `${hue(r.job.color)} ${i / rows.length * 100}% calc(${(i + 1) / rows.length * 100}% - 1.5px),transparent 0 ${(i + 1) / rows.length * 100}%`);
     /* The first and the last month show a few days outside 2000-2099. Nothing can be stored for those. */
     return h`<td class="${cls}">${Core.isDate(d) && h`<button type="button" id="d-${d}" data-act="day" data-id="${d}" aria-label="${label}"></button>`}<div aria-hidden="true">
       <p class="num"><b>${+d.slice(8)}</b>${tag}${vac && h`<i class="vac">${t('vacMark')}</i>`}${name && h`<small class="${!hol && 'custom-name'}">${softly(name)}</small>`}</p>
@@ -2487,9 +2559,14 @@ const WORDS = {
       ${duties.length > 0 && h`<span><b>${t('dutyKey')}</b> ${all(duties.map(day))}</span>`}${customs.length > 0 && h`<span><b>${t('customs')}</b> ${all(customs.map(till))}</span>`}</p>`;
   }
   /* late: the day on which only the part after midnight is shown. */
-  const shiftRow = (r, late) => h`<li><button type="button" class="row" data-act="edit" data-id="${r.s.id}">
-    <span class="what"><b>${late ? `${md(late, false)} 00:00–${r.s.end}` : clock(r.s)}</b><small>${jobTag(r.job)} ${late ? `${t('paren', { v: t('began', { d: md(r.s.date, false) }) })} ${clock(r.s)}` : r.s.note}</small></span>
-    <span class="much"><b>${late ? dur(r.days[1]) : yen(r.pay + r.fare)}</b><small>${late ? t('carryPart') : dur(r.net)}</small></span></button></li>`;
+  const shiftText = (r, late) => h`<span class="what"><b>${late ? `${md(late, false)} 00:00–${r.s.end}` : clock(r.s)}</b><small>${jobTag(r.job)} ${late ? `${t('paren', { v: t('began', { d: md(r.s.date, false) }) })} ${clock(r.s)}` : r.s.note}</small></span>
+    <span class="much"><b>${late ? dur(r.days[1]) : yen(r.pay + r.fare)}</b><small>${late ? t('carryPart') : dur(r.net)}</small></span>`;
+  const shiftRow = r => h`<li><button type="button" class="row" data-act="edit" data-id="${r.s.id}">${shiftText(r)}</button></li>`;
+  /* In the window of a day both buttons are in plain sight. After midnight the second one says that it takes away the whole shift. */
+  const dayRow = (r, late) => {
+    const about = `${clock(r.s)} ${jobName(r.job)}`, o = { id: r.s.id, icon: 'trash', kind: 'danger', about };
+    return h`<li class="shift"><p class="row">${shiftText(r, late)}</p><div class="acts">${act('edit', t('edit'), { id: r.s.id, about })}${late ? act('lateDel', t('lateDel', { d: `${md(r.s.date, false)} ${r.s.start}` }), o) : act('shiftDel', t('del'), o)}</div></li>`;
+  };
   const jotRow = (d, n) => h`<li><button type="button" class="row noted" data-act="day" data-id="${d}"><span class="what">${(n.weather || n.mood) && h`<small>${[n.weather, n.mood].filter(Boolean).map(k => h`<span>${icon(k)}${t(k)}</span>`)}</small>`}${n.text && h`<span class="words">${n.text}</span>`}</span></button></li>`;
   /* The list keeps everything of one day together: its shifts, their sum when there are several, and what was written. */
   function listing(rows) {
@@ -2525,13 +2602,14 @@ const WORDS = {
     const [answer, reason, button] = probeParts();
     return h`${monthHead()}
     <div class="grid hours">
-      ${summary({
-        ...week, more: [
-          w.vac !== 'none' && w.kind === 'week' && h`<p class="say">${t(w.vac === 'full' ? 'capFull' : 'capMixed')}</p>`,
-          peak && peak.min > w.min && h`<p class="say">${t('peakLine', { r: range(peak.from, peak.to), h: dur(peak.min), c: dur(peak.cap) })}</p>`,
-          w.min > 0 && h`<ul class="days">${days.map(dayBar)}</ul>`,
-        ],
-      })}
+      <section class="card sum">
+        <div class="top"><h2>${week.title}</h2>${week.badge}</div>
+        <div class="mid"><p>${week.sub}</p>${week.fig}</div>
+        ${week.gauge}<p class="tally">${week.tally}</p>
+        <div class="tail">${w.vac !== 'none' && w.kind === 'week' && h`<p class="say">${t(w.vac === 'full' ? 'capFull' : 'capMixed')}</p>`}
+          ${peak && peak.min > w.min && h`<p class="say">${t('peakLine', { r: range(peak.from, peak.to), h: dur(peak.min), c: dur(peak.cap) })}</p>`}
+          ${w.min > 0 && h`<ul class="days">${days.map(dayBar)}</ul>`}</div>
+      </section>
       <div class="stack"><section class="card probe"><h2>${t('probe')}</h2>
         <div class="mid"><input type="date" data-on="probe" value="${S.probe}" min="2000-01-01" max="2099-12-31" aria-label="${t('date')}">${answer}</div>${reason}${button}
       </section>
@@ -2543,11 +2621,11 @@ const WORDS = {
         ${vacs.length ? h`<ul class="rows">${vacs.map(v => h`<li><button type="button" class="row" data-act="vac" data-id="${v.id}"><span class="what"><b>${v.name || t('vac')}</b><small>${range(v.from, v.to)}</small></span><span class="much">${t('daysN', { n: dn(v.to) - dn(v.from) + 1 })}</span></button></li>`)}</ul>` : h`<p class="say">${t('vacNone')}</p>`}
         ${act('vac', t('vacAdd'), { icon: 'plus' })}
       </section>
-      <section class="card wide"><h2>${t('rules')}</h2><ul class="rules">${[1, 2, 3, 4].map(n => h`<li>${t(`rule${n}`)}</li>`)}</ul></section>
+      <section class="card wide" id="rules"><h2>${t('rules')}</h2><ul class="rules">${[1, 2, 3, 4].map(n => h`<li>${t(`rule${n}`)}</li>`)}</ul><p class="say after">${t('disclaimer')}</p></section>
     </div>`;
   }
 
-  /* ---------- income ---------- */
+  /* ---------- income: the one limit that was chosen, the year so far, and its months. The other limits, and how it is worked out, open on request ---------- */
   function months() {
     const { basis } = S.data.settings, fare = yearState(S.year).fare, out = Array.from({ length: 12 }, () => ({ n: 0, net: 0, pay: 0, fare: 0, sum: 0, done: 0 }));
     for (const r of S.model.rows) {
@@ -2559,46 +2637,30 @@ const WORDS = {
     return out;
   }
   function income() {
-    const y = S.year, set = S.data.settings, st = yearState(y), rules = Core.rulesFor(y), prior = S.data.priors[y] || { wage: 0, fare: 0 }, list = months();
+    const y = S.year, set = S.data.settings, st = yearState(y), rules = Core.rulesFor(y), prior = S.data.priors[y] || { wage: 0, fare: 0 }, list = months(), fold = (id, title, sum, ...body) => h`<details id="${id}"><summary>${title}${sum && h`<b>${sum}</b>`}</summary>${body}</details>`;
     const extra = prior.wage + (st.fare ? prior.fare : 0), inOut = t(st.fare ? 'withFare' : 'noFare'), all = k => list.reduce((n, m) => n + m[k], 0);
     /* The first amount is what counts toward the chosen limit: the figures of the chart, and together with the other income the total at the top of the page. */
     const line = (name, sum, n, net, pay, fare) => h`<tr><th scope="row">${name}</th><td><b>${yen(sum)}</b></td><td>${n}</td><td>${net}</td><td>${yen(pay)}</td><td>${yen(fare)}</td>${!st.fare && h`<td>${yen(pay + fare)}</td>`}</tr>`;
     const legend = h`<span class="key"><i class="done"></i>${t('done')}</span><span class="key"><i class="plan"></i>${t('planned')}</span>`;
     const wall = id => {
       const x = incomeState(y, id), free = Core.WALL_IDS.includes(id), idle = id === 'custom' && set.wall !== id;
-      const body = h`<span class="name"><b>${x.name}</b>${x.strict && h`<small>${t('estimate')}</small>`}<small>${t(`n_${id}`)}</small></span><span class="lim"><b>${x.limit}</b>${!idle && h`<small class="${x.level}">${t(x.left < 0 ? 'overBy' : 'left')} ${yen(Math.abs(x.left))}</small>`}</span>${!idle && h`<i class="thin ${x.level}" style="--p:${Math.min(100, x.used / (x.used + x.left) * 100).toFixed(1)}%"></i>`}`;
+      const body = h`<span class="name"><b>${x.name}</b><small>${x.about}</small></span><span class="lim"><b>${x.limit}</b>${!idle && h`<small class="${x.level}">${t(x.left < 0 ? 'overBy' : 'left')} ${yen(Math.abs(x.left))}</small>`}</span>`;
       return free ? h`<li><label class="wall"><input type="radio" name="wall" value="${id}" data-on="wall"${on(id === set.wall, 'checked')}>${body}</label></li>` : h`<li class="wall">${body}</li>`;
     };
     const pays = Core.payouts(S.model, S.now).slice(0, 6), rooms = cn() ? [] : active().map(j => [j, reach(j, y, st)]);
-    const earlier = () => h`<section class="card"><h2>${t('prior')}</h2><p class="say">${t('priorHint', { y })}</p>
-          <div class="pair" data-id="${y}">${yenIn('priorWage', prior.wage, t('priorWage'), '', 'prior')}${yenIn('priorFare', prior.fare, t('fare'), '', 'prior')}</div>
-        </section>`;
-    const goal = () => h`<section class="card"><h2>${t('goal')}</h2><p class="say">${t('goalHint')}</p>
-        <div class="custom">${yenIn('goal', set.goal, t('goalSum'), '', 'goal')}<label class="tick"><input type="checkbox" data-on="goalFare"${on(set.goalFare, 'checked')}><span>${t('customFare')}</span></label></div></section>`;
+    const own = (field, value, title, name, checked) => h`<div class="custom">${yenIn(field, value, title, '', field)}<label class="tick"><input type="checkbox" data-on="${name}"${on(checked, 'checked')}><span>${t('customFare')}</span></label></div>`;
     return h`${head(t('year', { y }), 'Year')}
     ${!cn() && rules.provisional && h`<div class="note near">${icon('near')}<p>${t('provisional', { y, r: rules.ref })}</p></div>`}
     <div class="grid">
-      <section class="card wide sum lead">
-        <div class="top"><h2>${st.name} ${st.limit}</h2>${st.badge}</div>${st.caveat}
-        <div class="mid">${seg('basis', t('basis'), set.basis, [['pay', t('basisPay')], ['work', t('basisWork')]])}${st.fig}</div>
-        ${st.gauge}
-        <p class="tally">${legend}<span>${st.tally}</span>${extra > 0 && h`<span>${t('withPrior', { v: yen(extra) })}</span>`}</p>
-        <p class="say">${t(set.basis === 'pay' ? 'basisPayHint' : 'basisWorkHint')}</p>
-        ${rooms.length > 0 && h`<ul class="room">${rooms.map(([j, o]) => h`<li>${jobTag(j)}<b>${roomText(o, y, st)}</b><small>${t('counted', { a: md(o.first), b: md(o.last, o.first.slice(0, 4) !== o.last.slice(0, 4)), y })}${o.high > 0 && h`${t('dot')}${t('each', { v: o.low === o.high ? yen(o.high) : `${yen(o.low)}–${yen(o.high)}` })}`}</small></li>`)}</ul>`}
-        ${rooms.some(([, o]) => o.high) && h`<p class="say">${t('eachHint')}</p>`}
+      <section class="card wide lead">
+        <div class="top"><h2>${st.label}${est()}</h2>${(cn() || st.level !== 'ok') && st.badge}</div>
+        ${st.amount}${st.gauge}
+        <p class="tally">${legend}<span>${t('p_total')} ${yen(st.used)}</span>${extra > 0 && h`<span>${t('withPrior', { v: yen(extra) })}</span>`}</p>
+        <p class="chosen"><b>${t(cn() ? 'goal' : 'limitIs')} ${st.limit}</b>${!cn() && h`<small>${st.name}</small>`}</p>
+        <details id="walls" class="swap"><summary class="btn">${t(cn() ? 'goalSwap' : 'swap')}</summary>${cn() ? own('goal', set.goal, t('goalSum'), 'goalFare', set.goalFare) : h`
+          <ul class="walls">${Core.WALL_IDS.map(wall)}</ul>${set.wall === 'custom' && own('limit', set.customLimit, t('customLimit'), 'customFare', set.customFare)}
+          <h3>${t('swapNote')}</h3><ul class="walls">${['resident', 'dependent', 'student'].map(wall)}</ul>`}</details>
       </section>
-      ${cn() ? goal() : h`<section class="card"><h2>${t('walls')}</h2><p class="say">${t('wallsHint')}</p>
-        <ul class="walls">${Core.WALL_IDS.map(wall)}</ul>
-        ${set.wall === 'custom' && h`<div class="custom">${yenIn('limit', set.customLimit, t('customLimit'), '', 'limit')}<label class="tick"><input type="checkbox" data-on="customFare"${on(set.customFare, 'checked')}><span>${t('customFare')}</span></label></div>`}
-        <h3>${t('refOnly')}</h3><ul class="walls">${['resident', 'dependent', 'student'].map(wall)}</ul>
-      </section>`}
-      <div class="stack">
-        ${cn() && earlier()}
-        <section class="card"><h2>${t('payouts')}</h2>
-          ${pays.length ? h`<ul class="rows">${pays.map(p => h`<li class="row"><span class="what"><b>${mdw(p.date)}</b><small>${[...p.jobs.keys()].map(jobTag)}</small></span><span class="much"><b>${yen(p.total)}</b></span></li>`)}</ul>` : h`<p class="say">${t('noPay')}</p>`}
-        </section>
-        ${!cn() && earlier()}
-      </div>
       <section class="card wide"><div class="top"><h2>${t('chart')}</h2><p class="tally">${legend}</p></div>
         <p class="say">${t(set.basis === 'pay' ? 'byPay' : 'byWork')}${t('dot')}${inOut}</p>${extra > 0 && h`<p class="say"><b>${t('chartPrior', { v: yen(extra) })}</b></p>`}
         <div id="chart"></div>
@@ -2606,8 +2668,19 @@ const WORDS = {
           <tbody>${list.map((m, i) => line(t('month', { m: i + 1 }), m.sum, m.n, hrs(m.net), m.pay, m.fare))}${prior.wage + prior.fare > 0 && line(h`${t('priorRow')}<small>${t('noMonth')}</small>`, extra, '–', '–', prior.wage, prior.fare)}</tbody>
           <tfoot>${line(t('yearSum'), st.used, all('n'), hrs(all('net')), all('pay') + prior.wage, all('fare') + prior.fare)}</tfoot></table></div></details>
       </section>
-    </div>
-    <p class="card say">${t('yenNote')}</p>`;
+      <section class="card wide folds">
+        ${fold('how', t('how'), '',
+          h`<h3>${t('basis')}</h3>${seg('basis', t('basis'), set.basis, [['pay', t('basisPay')], ['work', t('basisWork')]])}<p class="say">${t(set.basis === 'pay' ? 'basisPayHint' : 'basisWorkHint')}</p>`,
+          st.strict && h`<p class="say">${t('estimate')}</p>`,
+          rooms.length > 0 && h`<h3>${t('roomFor')}</h3><ul class="room">${rooms.map(([j, o]) => h`<li>${jobTag(j)}<b>${roomText(o, y, st)}</b><small>${t('counted', { a: md(o.first), b: md(o.last, o.first.slice(0, 4) !== o.last.slice(0, 4)), y })}${o.high > 0 && h`${t('dot')}${t('each', { v: o.low === o.high ? yen(o.high) : `${yen(o.low)}–${yen(o.high)}` })}`}</small></li>`)}</ul>`,
+          rooms.some(([, o]) => o.high) && h`<p class="say">${t('eachHint')}</p>`,
+          h`<p class="say">${t('yenNote')}</p><p class="say">${t('disclaimer')}</p>`)}
+        ${fold('payouts', t('payouts'), pays.length > 0 && yen(pays[0].total),
+          pays.length ? h`<ul class="rows">${pays.map(p => h`<li class="row"><span class="what"><b>${mdw(p.date)}</b><small>${[...p.jobs.keys()].map(jobTag)}</small></span><span class="much"><b>${yen(p.total)}</b></span></li>`)}</ul>` : h`<p class="say">${t('noPay')}</p>`)}
+        ${fold('earlier', t('prior'), prior.wage + prior.fare > 0 && yen(prior.wage + prior.fare),
+          h`<p class="say">${t('priorHint', { y })}</p><div class="pair" data-id="${y}">${yenIn('priorWage', prior.wage, t('priorWage'), '', 'prior')}${yenIn('priorFare', prior.fare, t('fare'), '', 'prior')}</div>`)}
+      </section>
+    </div>`;
   }
   /* One series, one axis. Worked income is solid and planned income hatched, as in the gauges. The table below the chart holds the same numbers. */
   let drawn;                                             // the width the chart was last drawn for
@@ -2661,21 +2734,22 @@ const WORDS = {
       </section>
       ${ownLook(p)}
       ${!cn() && h`<section class="card"><h2>${t('track')}</h2>${toggle('student', S.data.settings.studentMode, t('student'), t('studentHint'))}</section>`}
-      <section class="card${cn() && ' wide'}"><h2>${t('about')}</h2><p class="say">余白 Yohaku ${Core.VERSION}</p><p class="say">${t('coverage', { a: Core.holidayYears[0], b: Core.holidayYears[1], c: years[0], d: years[years.length - 1] })}</p><p class="say">${t('offline')}</p></section>
+      <section class="card${cn() && ' wide'}"><h2>${t('about')}</h2><p class="say">余白 Yohaku ${Core.VERSION}</p><p class="say">${t('coverage', { a: Core.holidayYears[0], b: Core.holidayYears[1], c: years[0], d: years[years.length - 1] })}</p><p class="say">${t('disclaimer')}</p><p class="say">${t('offline')}</p></section>
     </div>`;
   }
 
-  const slider = (id, value, min, max, hint, off) => h`<div class="${off && 'off'}"><h3><label for="${id}">${t(id)}</label></h3><div class="slide"><input type="range" id="${id}" min="${min}" max="${max}" step="5" value="${value}" aria-describedby="${id}-hint"${on(off, 'disabled')}><output for="${id}">${value}%</output></div><p class="say" id="${id}-hint">${hint}</p></div>`;
+  const slider = (id, value, max, hint, { step = 5, unit = '%', off = false } = {}) => h`<div class="${off && 'off'}"><h3><label for="${id}">${t(id)}</label></h3><div class="slide"><input type="range" id="${id}" min="0" max="${max}" step="${step}" value="${value}" data-unit="${unit}" aria-describedby="${id}-hint"${on(off, 'disabled')}><output for="${id}">${value}${unit}</output></div><p class="say" id="${id}-hint">${hint}</p></div>`;
   function ownLook(p) {
     const { wallpaper, font } = worn, named = x => h`<p class="file">${x.name} <small>${(x.blob.size / 2 ** 20).toFixed(1)}MB</small></p>`;
     return h`<section class="card wide"><h2>${t('own')}</h2><p class="say">${t('ownHint')}</p>
         <div class="pair looks">
-          <div><h3>${t('paper')}</h3>${wallpaper && named(wallpaper)}<p class="say">${t(wallpaper?.moves && calm.matches ? 'motionOs' : 'paperHint')}</p>
+          <div><h3>${t('paper')}</h3>${wallpaper && named(wallpaper)}<p class="say">${t(wallpaper?.moves && calm.matches ? 'motionOs' : 'paperHint')}</p><p class="say">${t('paperSharp')}</p>
             <div class="acts">${act('paperPick', t(wallpaper ? 'paperSwap' : 'paperPick'), { icon: 'upload' })}${wallpaper?.moves && !calm.matches && act('paperMotion', t(p.bgMotion === 'on' ? 'paperStop' : 'paperGo'))}${wallpaper && act('paperOff', t('paperOff'), { icon: 'undo' })}</div></div>
-          <div>${slider('veil', p.veil, 0, 60, t(wallpaper ? 'veilHint' : 'veilNone'), !wallpaper)}</div>
+          <div>${slider('veil', p.veil, 60, t(wallpaper ? 'veilHint' : 'veilNone'), { off: !wallpaper })}</div>
+          <div>${slider('cardAlpha', p.cardAlpha, 100, t('alphaHint'))}</div>
+          <div>${slider('blur', p.blur, 20, t('blurHint'), { step: 1, unit: 'px' })}</div>
           <div><h3>${t('font')}</h3><fieldset class="picks faces"><legend class="sr">${t('font')}</legend>${Core.PREFS.font.map(v => h`<label><input type="radio" name="font" value="${v}" data-on="font"${on(v === p.font, 'checked')}><span><em aria-hidden="true">永あ 12:30</em>${t(`f_${v}`)}</span></label>`)}</fieldset></div>
-          <div>${slider('cardAlpha', p.cardAlpha, 55, 100, t('alphaHint'))}</div>
-          <div class="wide">${font && named(font)}<p class="say">${t(font ? 'fontNow' : 'fontHint')}</p>
+          <div>${font && named(font)}<p class="say">${t(font ? 'fontNow' : 'fontHint')}</p>
             <div class="acts">${act('fontPick', t(font ? 'fontSwap' : 'fontPick'), { icon: 'upload' })}${font && act('fontOff', t('fontOff'), { icon: 'undo' })}</div></div>
         </div>
       </section>`;
@@ -2746,12 +2820,13 @@ const WORDS = {
     for (const k in Core.PREFS) { const el = $(`#main [name="${k}"][value="${S.prefs[k]}"]`); if (el) el.checked = true; }
     const events = $('#main [data-on="events"]');
     if (events) events.checked = S.prefs.events === 'on';
-    for (const el of document.querySelectorAll('#main [type="range"]')) el.nextElementSibling.value = `${el.value = S.prefs[el.id]}%`;
+    for (const el of document.querySelectorAll('#main [type="range"]')) el.nextElementSibling.value = `${el.value = S.prefs[el.id]}${el.dataset.unit}`;
     refocus(was);
   }
   let drawing = false;                                   // browsers report a change and a lost focus for a field that is removed while someone types in it
   function render(jump) {
-    const main = $('#main'), was = document.activeElement, typing = draftOf(was), marked = marks(was), open = [...main.querySelectorAll('details[open]')].map(d => d.id);
+    const main = $('#main'), was = document.activeElement, typing = draftOf(was), marked = marks(was), { wanted } = S, open = [...[...main.querySelectorAll('details[open]')].map(d => d.id), wanted];
+    S.wanted = null;
     if (S.now !== today()) { S.now = today(); dress(S.prefs); }  // a new day can be the first of a new season
     if (S.view === 'hours' && !student()) { S.view = 'home'; history.replaceState(null, '', '#home'); }  // or the link would do nothing once it is back
     document.title = `${t(`nav_${S.view}`)} | 余白`;
@@ -2765,7 +2840,6 @@ const WORDS = {
     for (const d of S.drafts.values()) { const el = boxOf(d); if (el) el.value = d.text; flag(d, d.stuck); }
     main.className = jump ? 'enter' : '';
     main.dataset.view = S.view;
-    $('#foot').innerHTML = h`<p>${t('disclaimer')}</p>`.s;
     for (const id of open) { const d = document.getElementById(id); if (d) d.open = true; }
     if (S.view === 'income') drawChart();
     surround();
@@ -2774,6 +2848,7 @@ const WORDS = {
     if (!jump) thumbs.forEach(el => plant(el, el.dataset.art));
     else if (thumbs.length) requestAnimationFrame(() => requestAnimationFrame(() => Promise.allSettled(main.getAnimations().map(a => a.finished)).then(next)));
     if (jump) { scrollTo(0, 0); main.focus({ preventScroll: true }); } else refocus(was, marked);
+    if (wanted) document.getElementById(wanted)?.scrollIntoView();
     if (typing && draftOf(document.activeElement) !== typing) { if (jump) finish(typing); else typing.stuck = true; }  // left with the back button; or another tab has taken the field away
   }
 
@@ -2801,7 +2876,14 @@ const WORDS = {
     mark(document.activeElement, el.marked);
     el.marked = null;
   }
-  const shut = () => { S.sheet = S.quit = S.jot = null; document.querySelectorAll('dialog[open]').forEach(d => d.close()); };
+  /* What was removed in the window of a day can be brought back there. Once it is closed, the page offers the same, after `word`, what else has been done. */
+  function shut(word) {
+    const back = S.undo?.open && canUndo();
+    for (let u = S.undo; u; u = u.prev) u.open = false;
+    S.sheet = S.quit = S.jot = null;
+    document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    if (back) toast([word, S.undo.msg].filter(Boolean).join(' / '), undoButton());
+  }
   function ask(title, lines, label, fn, { no = t('cancel'), again = null, kind = 'danger', quit = null, or = '' } = {}) {
     Object.assign(S, { yes: fn, again, quit });          // again: asks the same with the latest records, for questions about records. quit: what a "no" does. or: a button for a third way
     $('#ask').innerHTML = h`<div><h2 id="ask-title" tabindex="-1">${title}</h2>${lines.filter(Boolean).map(p => h`<p>${p}</p>`)}<footer>${act('close', no)}${or}${act('yes', label, { kind })}</footer></div>`.s;
@@ -2957,21 +3039,24 @@ const WORDS = {
   }
   /* A day with records: its sum, every shift, and below them the note, open for writing. */
   function daySheet(date) {
-    const rows = () => S.model.byDate.get(date) || [], late = () => S.model.carry.get(date) || [];
+    const rows = () => S.model.byDate.get(date) || [], late = () => S.model.carry.get(date) || [], adding = () => t(rows().length ? 'addMore' : 'addShift');
+    const bar = () => { let n = -1; for (let u = S.undo; u?.open; u = u.prev) n++; return n >= 0 && canUndo() && h`<span>${S.undo.msg}${n > 0 && h`<small>${t('undoLeft', { n })}</small>`}</span>${act('undo', t('undo'), { icon: 'undo' })}`; };
     const top = () => {
       const own = rows(), before = late(), sum = Core.tally(own), { room } = Core.capacity(S.model, date);
       return h`${dayMarks(date)}${own.length > 0 && h`<div class="live">${facts([[t('dayNet'), dur(sum.net)], [h`${t('dayPay')} <small>${t('salaryNote')}</small>`, yen(sum.total)]])}</div>`}
-        ${own.length + before.length > 0 && h`<ul class="rows">${before.map(r => shiftRow(r, date))}${own.map(r => shiftRow(r))}</ul>`}${before.length > 0 && h`<p class="say">${t('dayLate')}</p>`}
+        ${own.length + before.length > 0 && h`<ul class="rows">${before.map(r => dayRow(r, date))}${own.map(r => dayRow(r))}</ul>`}${own.length > 1 && act('dayClear', t('dayClear', { n: own.length }), { id: date, icon: 'trash', kind: 'danger' })}${before.length > 0 && h`<p class="say">${t('dayLate')}</p>`}
         ${student() && h`<p class="say">${room ? t('dayRoom', { h: dur(room) }) : t('probeFull')}</p>`}`;
     };
     openJot(date);
     openSheet({
-      title: full(date), foot: act('addOn', t(rows().length ? 'addMore' : 'addShift'), { id: date, icon: 'plus' }), follows: true, save: saveJot,
+      title: full(date), foot: h`<div class="undone" role="status">${bar()}</div>${act('addOn', adding(), { id: date, icon: 'plus' })}`, follows: true, save: saveJot,
       body: h`<div class="pane today">${top()}</div><section class="pane jot"></section>`,
       again() {                                          // only the upper half is drawn again: someone may be typing in the lower one
-        if (!rows().length && !late().length && !noteAt(date) && !written()) return shut();
-        const box = $('#sheet .today'), had = box.contains(document.activeElement);
+        const back = bar(), box = $('#sheet .today'), line = $('#sheet .undone'), had = [box, line].some(el => el.contains(document.activeElement));
+        if (!rows().length && !late().length && !noteAt(date) && !written() && !back) return shut();
         box.innerHTML = str(top());
+        line.innerHTML = str(back);
+        $('#sheet [data-act="addOn"] span').textContent = adding();
         if (had) $('#sheet h2').focus();
         followJot();
       },
@@ -3021,7 +3106,7 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
     if (S.sheet !== sheet || S.jot !== jot) return;
     Object.assign(jot, { base: note, era: S.era });
     if (written()) return markJot();                     // the writing has gone on meanwhile
-    if (!sheet.edited) return shut();
+    if (!sheet.edited) return shut(kept && t(note ? 'jotSaved' : 'jotGone'));
     $('#sheet [name="pane"][value="shift"]').checked = true;  // the shift on the other page is not saved yet, and it is not added without being asked for
     showPane('shift');
     drawJot();
@@ -3071,7 +3156,7 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
     openSheet({
       title: t('batch'), ok: h`<span class="count">${t('batchDo', { n: 0 })}</span>`, base: () => missing(jobs), again: batchSheet,
       body: h`${jobPick(jobs, job.id)}<div class="pair">${dateIn('from', from, t('from'))}${dateIn('to', to, t('to'))}</div>${weekPick(job.weekdays)}
-        <div class="pair">${timeIn('start', job.start, t('start'))}${timeIn('end', job.end, t('end'))}</div>${breakBox(job.breaks)}${yenIn('fare', job.fare, t('fareEach'))}${tick('skip', false, t('skipHol'))}<div class="live"></div>`,
+        <div class="pair">${timeIn('start', job.start, t('start'))}${timeIn('end', job.end, t('end'))}</div>${breakBox(job.breaks)}${yenIn('fare', job.fare, t('fareEach'))}${tick('skip', false, t('skipHol'))}<div class="live"></div>${S.model.rows.some(r => r.s.date >= from && r.s.date <= to) && h`<h3>${t('more')}</h3>${act('clear', t('clear'), { icon: 'trash', kind: 'danger' })}`}`,
       live(form, el) {
         if (el === form.elements.job && jobOf(el.value)) refill(form, jobOf(el.value));
         clearTimeout(resting);
@@ -3093,21 +3178,24 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
     const used = S.data.jobs.map(j => j.color), job = old || Core.newJob({ color: Math.max(0, [0, 1, 2, 3, 4, 5, 6, 7].findIndex(c => !used.includes(c))) });
     const alone = !old || (!old.archived && active().length === 1), busy = S.data.shifts.some(s => s.jobId === id), days = Array.from({ length: 31 }, (_, i) => [i + 1, dayName(i + 1)]);
     const pick = (name, value, label, list) => field(label, h`<select name="${name}">${list.map(([v, text]) => h`<option value="${v}"${on(v === value, 'selected')}>${text}</option>`)}</select>`);
-    const cycle = form => ({ closeDay: +form.elements.closeDay.value, payOffset: +form.elements.payOffset.value, payDay: +form.elements.payDay.value }), wrongCycle = c => t('eCycle', { p: dayName(c.payDay), c: dayName(c.closeDay) });
+    const tone = f => (f.color.value ? +f.color.value : f.tint.value), cycle = form => ({ closeDay: +form.elements.closeDay.value, payOffset: +form.elements.payOffset.value, payDay: +form.elements.payDay.value }), wrongCycle = c => t('eCycle', { p: dayName(c.payDay), c: dayName(c.closeDay) });
     openSheet({
       title: t(old ? 'jobEdit' : 'jobNew'), again: () => jobSheet(id),
       base: () => old && [jobOf(id), S.data.shifts.some(s => s.jobId === id), active().length],  // the last two decide whether it can be deleted or ended
       foot: old && [old.archived ? act('jobBack', t('jobBack'), { id }) : !alone && act('jobEnd', t('jobEnd'), { id }), !busy && !alone && act('jobDel', t('del'), { id, icon: 'trash', kind: 'danger' })],
       body: h`${field(t('jobName'), h`<input name="title" maxlength="30" value="${job.name}" placeholder="${t(`job_${job.preset}`)}">`)}
-        <fieldset class="colors"><legend>${t('color')}</legend>${t('colors').split(',').map((c, i) => h`<label title="${c}"><input type="radio" name="color" value="${i}" aria-label="${c}"${on(i === job.color, 'checked')}><span style="--j:var(--job${i})"></span></label>`)}</fieldset>
+        <fieldset class="colors"><legend>${t('color')}</legend>${t('colors').split(',').map((c, i) => h`<label title="${c}"><input type="radio" name="color" value="${i}" aria-label="${c}"${on(i === job.color, 'checked')}><span style="--j:${hue(i)}"></span></label>`)}</fieldset>
+        <div class="tint">${field(t('tint'), h`<input type="color" name="tint" value="${typeof job.color === 'string' ? job.color : getComputedStyle(document.documentElement).getPropertyValue(`--job${job.color}`)}">`)}<div class="demo" aria-hidden="true"></div></div>
         <h3>${t('usual')}</h3><div class="pair">${timeIn('start', job.start, t('start'))}${timeIn('end', job.end, t('end'))}</div>${breakBox(job.breaks)}${weekPick(job.weekdays)}
         <h3>${t('rate')}</h3><div class="rates">${job.rates.map(rateRow)}</div><p class="say">${t('rateHint')}</p>${act('rateAdd', t('rateAdd'), { icon: 'plus' })}
         <h3>${t('cycle')}</h3><div class="trio">${pick('closeDay', job.closeDay, t('closeDay'), days)}${pick('payOffset', job.payOffset, t('payMonth'), [0, 1, 2, 3].map(n => [n, t(`off${n}`)]))}${pick('payDay', job.payDay, t('payDay'), days)}</div><div class="live"></div>
         <h3>${t('extras')}</h3>${tick('night', job.night, t('nightOn'))}${tick('overtime', job.overtime, t('overOn'))}
         <div class="pair">${yenIn('fare', job.fare, t('fareEach'))}${yenIn('cap', job.fareCap, t('fareCap'), t('fareCapHint'))}</div>
         ${old && !old.archived && !alone && h`<p class="say">${t('jobEndHint')}</p>`}`,
-      live(form) {
-        const c = cycle(form);
+      live(form, el) {
+        const c = cycle(form), f = form.elements, { start, end } = Core.isTime(f.start.value) && Core.isTime(f.end.value) ? { start: f.start.value, end: f.end.value } : job;
+        if (el === f.tint) f.color.forEach(x => { x.checked = false; });  // an own colour takes the place of the eight
+        $('.demo', form).innerHTML = chip({ s: { start, end }, job: { ...job, name: f.title.value.trim(), color: tone(f) }, net: netOf({ start, end, breaks: [] }) }).s;
         $('.live', form).innerHTML = str(Core.cycleOk(c) ? h`<p>${t('cycleEx', { a: mdw(S.now), b: mdw(Core.payDate(c, S.now)) })}</p>` : warn(wrongCycle(c)));
       },
       save(form) {
@@ -3120,7 +3208,7 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
         if (!Core.cycleOk(cycle(form))) throw new Bad(wrongCycle(cycle(form)), f.payDay);
         const rates = all('rr').map((el, i) => ({ from: i ? from[i - 1].value : Core.BASE, rate: money(el, 1e5, true), bonus: money(all('rb')[i]) })).sort((x, y) => (x.from < y.from ? -1 : 1));
         const next = {
-          ...job, name: f.title.value.trim(), color: +f.color.value, rates, ...readTimes(form), weekdays: all('wd').filter(el => el.checked).map(el => +el.value), ...cycle(form),
+          ...job, name: f.title.value.trim(), color: tone(f), rates, ...readTimes(form), weekdays: all('wd').filter(el => el.checked).map(el => +el.value), ...cycle(form),
           night: f.night.checked, overtime: f.overtime.checked, fare: money(f.fare), fareCap: f.cap.value.trim() ? money(f.cap, 1e6) : null,
         };
         commit(d => ({ jobs: put(d.jobs, next) }), t('jobSaved'));
@@ -3148,6 +3236,7 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
   }
 
   /* ---------- actions ---------- */
+  const named = s => `${md(s.date)} ${clock(s)}${t('paren', { v: jobName(jobOf(s.jobId)) })}`;
   const without = (key, id, msg) => commit(d => ({ [key]: d[key].filter(x => x.id !== id) }), msg);
   const archive = (id, archived) => commit(d => ({ jobs: d.jobs.map(j => (j.id === id ? { ...j, archived } : j)) }), t('jobSaved'));
   const setMeta = meta => commit(d => ({ meta: { ...d.meta, ...meta } }));
@@ -3172,7 +3261,12 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
       followJot();
       say(t(moved() ? 'jotMoved' : 'conflict'));
     },
-    async undo() { const { undo } = S; if (canUndo() && !await commit(() => undo.was, t('undone'), false) && canUndo()) toast(t('busy'), undoButton()); },
+    async undo() {
+      if (!canUndo()) return;
+      const { undo } = S, { prev, open } = undo;         // open: pressed in the window of the day, which stays
+      if (!await commit(() => undo.was, prev ? t('undoMore', { m: prev.msg }) : t('undone'), prev || false, open ? () => S.undo === undo && canUndo() : null) && !open && canUndo()) toast(t('busy'), undoButton());
+    },
+    how(el) { S.wanted = el.dataset.id; },               // the link itself opens the page
     flip: () => setPrefs({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' }),
     turn(el) {
       const n = +el.dataset.id, inYears = y => y >= 2000 && y <= 2099;
@@ -3188,7 +3282,23 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
     add() { const [a, b] = bounds(); shiftSheet({ date: a <= S.now && S.now <= b ? S.now : a }); },
     addOn: el => shiftSheet({ date: el.dataset.id }),
     edit: el => shiftSheet({ id: el.dataset.id }),
-    shiftDel: el => without('shifts', el.dataset.id, t('removed')),
+    /* From the form of a shift: a note that is being written stays open with its day. */
+    shiftDel(el) {
+      const { id } = el.dataset, s = S.data.shifts.find(x => x.id === id);
+      if (!S.sheet.follows && !written()) return without('shifts', id, t('removed'));
+      if (!S.sheet.follows) daySheet(S.jot.date);
+      if (s) drop([id], t('dropped', { s: named(s) }));
+    },
+    lateDel(el) {
+      const { id } = el.dataset, s = S.data.shifts.find(x => x.id === id);
+      if (!s) return say(t('gone'));
+      ask(t('lateAsk'), [named(s), t('lateBody')], t('del'), () => drop([id], t('dropped', { s: named(s) })), { again: () => ACT.lateDel(el) });
+    },
+    dayClear(el) {
+      const d = el.dataset.id, ids = S.data.shifts.filter(s => s.date === d).map(s => s.id), n = ids.length;
+      if (!n) return say(t('gone'));
+      ask(t('dayClearAsk', { d: full(d), n }), [t('dayClearBody'), S.model.carry.has(d) && t('dayClearLate')], t('clearDo'), () => drop(ids, t('dayCleared', { d: md(d), n })), { again: () => ACT.dayClear(el) });
+    },
     jotDel() { Object.assign(S.jot, { text: '', weather: '', mood: '' }); drawJot(); saveJot(); },
     jotKeep() { leave($('#ask')); S.jot = { ...S.jot, base: null, text: '', weather: '', mood: '' }; followJot(); },
     batch: batchSheet,
@@ -3296,6 +3406,7 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
     const el = boxOf(d);
     d.stuck = stuck;
     if (!el) return;
+    if (stuck) el.closest('details').open = true;        // it may have been folded up meanwhile
     el.ariaInvalid = stuck ? 'true' : null;
     $('.warn', el.closest('.fld'))?.remove();
     if (stuck) el.closest('.fld').insertAdjacentHTML('beforeend', h`<small class="warn">${t('notSaved')}</small>`.s);
@@ -3389,7 +3500,7 @@ ${text}</textarea></label><p class="say length"><span></span>${base && act('jotD
     el.addEventListener('cancel', e => { e.preventDefault(); leave(el); });
     el.addEventListener('close', () => {
       if (el.id === 'sheet' && dirty() && !el.open) { el.showModal(); return leave(el); }
-      if (el.id === 'sheet' && !el.open) S.sheet = S.jot = null;
+      if (el.id === 'sheet' && !el.open && S.sheet) shut();
       if (el.id === 'ask' && !el.open && S.quit) { const { quit } = S; S.quit = null; quit(); }
       if (!el.open) giveBack(el);
     });
